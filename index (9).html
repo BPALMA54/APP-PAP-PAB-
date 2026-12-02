@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rescate PAP 3D · Psicología de Emergencias · UPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2a44;--navy2:#16395c;--teal:#1f8f86;--ochre:#d99a2b;--red:#c0392b;--ok:#2e9e5b;--ink:#0e1620;--paper:#f6f3ec;--mut:#8796a5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b1118;font-family:'IBM Plex Sans',system-ui,sans-serif;color:#eef2f5;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+h1,h2,h3{font-family:'Fraunces',serif}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+/* START */
+#start{position:fixed;inset:0;z-index:50;overflow:auto;background:radial-gradient(ellipse at 30% 0%,#1d3c5c 0%,#0b1520 60%,#05090e 100%);-webkit-user-select:text;user-select:text}
+.st-wrap{max-width:1100px;margin:0 auto;padding:28px 20px 40px}
+.st-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid #ffffff22;padding-bottom:14px}
+.st-top h1{font-size:clamp(30px,5vw,54px);line-height:1;letter-spacing:-.5px}
+.st-top h1 span{color:var(--ochre)}
+.st-sub{color:#b8c6d3;margin-top:8px;font-size:15px}
+.credit{font-size:13px;color:#9fb1c2;text-align:right}
+.credit b{color:var(--ochre);font-family:'Fraunces',serif;font-size:16px}
+.st-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin-top:22px}
+@media(max-width:860px){.st-grid{grid-template-columns:1fr}}
+.card{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:14px;padding:18px}
+.card h3{font-size:19px;margin-bottom:10px;color:#fff}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#9fb1c2;margin-bottom:5px}
+.fld input,.fld select{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #ffffff30;background:#0b1520;color:#fff;font-size:15px}
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chr{border:2px solid #ffffff22;border-radius:10px;padding:8px;background:#0b1520;text-align:center;font-size:13px;color:#cfdbe6}
+.chr .sw{height:8px;border-radius:4px;margin-bottom:6px}
+.chr.sel{border-color:var(--ochre);background:#1b2a3a;color:#fff}
+#preview{width:100%;height:230px;border-radius:10px;background:linear-gradient(#2a3a4a,#111a23);display:block;margin-bottom:10px}
+.btn{border:none;border-radius:10px;padding:12px 18px;font-weight:700;font-size:15px;background:var(--ochre);color:#1a1205}
+.btn.sec{background:#ffffff18;color:#fff;border:1px solid #ffffff30}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.howto{font-size:14px;color:#c9d6e2;line-height:1.55}
+.howto kbd{background:#fff2;border:1px solid #fff4;border-radius:4px;padding:1px 6px;font-size:12px;font-family:inherit}
+.tag{display:inline-block;font-size:11px;padding:3px 8px;border-radius:20px;background:#ffffff18;margin:2px}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.hud-tl{position:absolute;top:12px;left:12px;background:#0b1520cc;border:1px solid #ffffff22;border-radius:12px;padding:10px 14px;min-width:230px;backdrop-filter:blur(6px)}
+.hud-tl .nm{font-weight:700;font-size:14px}
+.hud-tl .sc{font-family:'Fraunces',serif;font-size:26px;color:var(--ochre);line-height:1.1}
+.hud-tl .mini{font-size:12px;color:#aebdcb}
+#objective{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#0b1520d9;border:1px solid var(--ochre);border-radius:10px;padding:8px 16px;font-size:14px;max-width:min(560px,60vw);text-align:center}
+#minimap{position:absolute;top:12px;right:12px;width:180px;height:180px;border-radius:12px;border:1px solid #ffffff33;background:#0b1520cc}
+#prompt{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);background:#0b1520e6;border:1px solid #ffffff44;padding:9px 16px;border-radius:10px;font-size:15px;white-space:nowrap}
+#prompt kbd{background:var(--ochre);color:#111;border-radius:5px;padding:1px 8px;font-weight:700;font-family:inherit;margin-right:6px}
+#toast{position:absolute;top:70px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:10px;font-weight:600;font-size:15px;background:#0b1520f0;border:1px solid #fff4;transition:opacity .3s;opacity:0}
+#toast.show{opacity:1}
+#feed{position:absolute;left:12px;bottom:12px;width:min(360px,46vw);font-size:13px;pointer-events:auto}
+#feed .msgs div{background:#0b1520b0;padding:3px 8px;border-radius:6px;margin-top:3px}
+#feed .msgs b{color:var(--ochre)}
+#chatIn{width:100%;margin-top:4px;padding:7px 10px;border-radius:8px;border:1px solid #fff4;background:#0b1520e0;color:#fff;font-size:13px}
+#team{position:absolute;top:200px;right:12px;width:180px;background:#0b1520c0;border:1px solid #ffffff22;border-radius:10px;padding:8px 10px;font-size:12px}
+#team b{display:block;font-size:11px;letter-spacing:1px;color:#9fb1c2;text-transform:uppercase;margin-bottom:3px}
+#stlist{position:absolute;top:150px;left:12px;width:250px;background:#0b1520d9;border:1px solid #ffffff22;border-radius:10px;padding:8px 10px;font-size:12px;pointer-events:auto;max-height:55vh;overflow:auto}
+#stlist .it{display:flex;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff10}
+#stlist .dot{width:9px;height:9px;border-radius:50%;flex:none}
+#shake{position:absolute;inset:0;border:6px solid #e74c3c;opacity:0;transition:opacity .2s}
+#flash{position:absolute;inset:0;background:#dfe9ff;opacity:0}
+.topbtns{position:absolute;top:200px;left:12px;display:none}
+/* touch */
+#touch{position:fixed;inset:0;z-index:11;pointer-events:none}
+#joy{position:absolute;left:24px;bottom:28px;width:130px;height:130px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;pointer-events:auto}
+#joyK{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#ffffff55}
+.tb{position:absolute;width:64px;height:64px;border-radius:50%;background:#0b1520c0;border:2px solid #ffffff55;color:#fff;font-weight:700;font-size:13px;pointer-events:auto}
+/* MODAL */
+#modal{position:fixed;inset:0;z-index:30;background:#05090ecc;display:flex;align-items:center;justify-content:center;padding:14px;-webkit-user-select:text;user-select:text}
+.mbox{background:var(--paper);color:var(--ink);border-radius:16px;width:min(760px,100%);max-height:94vh;overflow:auto;box-shadow:0 30px 80px #000a}
+.mhead{background:var(--navy);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
+.mhead h2{font-size:20px}
+.mhead .pill{font-size:11px;background:var(--ochre);color:#1a1205;border-radius:20px;padding:3px 10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.mclose{background:#ffffff22;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700}
+.mbody{padding:18px}
+.ctx{background:#fff;border-left:4px solid var(--ochre);border-radius:8px;padding:12px 14px;font-size:14.5px;line-height:1.5;margin-bottom:14px}
+.stepq{font-weight:700;font-size:16.5px;margin-bottom:12px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:10px;border:2px solid #d5d0c4;background:#fff;font-size:14.5px;color:var(--ink);line-height:1.4}
+.opt:hover{border-color:var(--teal)}
+.opt.bad{border-color:var(--red);background:#fdecea}
+.opt.good{border-color:var(--ok);background:#e8f6ee}
+.fb{border-radius:10px;padding:11px 14px;font-size:14px;margin:10px 0;line-height:1.45}
+.fb.ok{background:#e8f6ee;border:1px solid #9fd6b4}
+.fb.no{background:#fdecea;border:1px solid #f1aaa2}
+.prog{display:flex;gap:4px;margin-bottom:14px}
+.prog i{flex:1;height:6px;border-radius:3px;background:#d8d2c4}
+.prog i.d{background:var(--teal)}
+.prog i.c{background:var(--ochre)}
+.papbadge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:20px;background:var(--teal);color:#fff;margin-bottom:8px}
+.big{font-size:44px;font-family:'Fraunces',serif;text-align:center;color:var(--navy)}
+.meter{height:16px;border-radius:8px;background:#ddd6c8;overflow:hidden;margin:10px 0}
+.meter>div{height:100%;background:linear-gradient(90deg,var(--teal),var(--ochre));width:0%}
+.pad{width:170px;height:170px;margin:12px auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e0786b,#a23a30);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;border:6px solid #fff;box-shadow:0 8px 20px #0004;transition:transform .06s;touch-action:manipulation}
+.pad.p{transform:scale(.9)}
+.ordl .opt{display:flex;gap:10px;align-items:center}
+.ordl .n{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:13px}
+.zonebox{background:#fff;border-radius:12px;padding:8px;text-align:center}
+.zonebox svg{max-width:100%;height:300px}
+.zone{cursor:pointer;fill:#1f8f8622;stroke:#1f8f86;stroke-width:2;stroke-dasharray:5 4}
+.zone:hover{fill:#d99a2b55}
+.rec video{width:100%;max-height:300px;border-radius:10px;background:#111}
+.rec textarea{width:100%;min-height:110px;border-radius:10px;border:1px solid #ccc;padding:10px;font-size:14px}
+.timer{font-family:'Fraunces',serif;font-size:30px;color:var(--red);text-align:center}
+.qread{font-size:17px;line-height:1.55;background:#fff;border-radius:10px;padding:14px 16px;margin:8px 0 12px}
+.small{font-size:12.5px;color:#5d6a77}
+/* teacher panel */
+#tpanel{position:fixed;inset:0;z-index:60;background:#f3f1ea;color:var(--ink);overflow:auto;-webkit-user-select:text;user-select:text}
+.tp-head{background:var(--navy);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+.tp-body{padding:18px 20px;max-width:1200px;margin:0 auto}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{padding:9px 14px;border-radius:9px;border:1px solid #c9c2b2;background:#fff;font-weight:600}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+th{background:#e9e4d8;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.tp-login{max-width:420px;margin:40px auto;background:#fff;padding:22px;border-radius:14px}
+.tp-login input{width:100%;padding:10px;margin:6px 0 12px;border:1px solid #ccc;border-radius:8px;font-size:14px}
+.vbox video{width:100%;max-width:520px;border-radius:10px;background:#000;margin-top:8px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- ===== PANTALLA DE INICIO ===== -->
+<div id="start">
+ <div class="st-wrap">
+  <div class="st-top">
+   <div>
+    <h1>Rescate <span>PAP</span> 3D</h1>
+    <div class="st-sub">Psicología de Emergencias · Unidad 2 · Tema 3 — Primeros auxilios psicológicos en poblaciones específicas</div>
+    <div class="st-sub" style="font-size:13px">Escenario: sismo 6,8 + lluvias intensas → accidentes de tránsito, inundación del canal, cables caídos, saqueos y aglomeraciones.</div>
+   </div>
+   <div class="credit">Universidad Politécnica Salesiana · Guayaquil<br><b>By Bryan Palma</b></div>
+  </div>
+  <div class="st-grid">
+   <div class="card">
+    <h3>1 · Tus datos y sala</h3>
+    <label class="fld"><span>Nombre y apellido</span><input id="inName" maxlength="50" placeholder="Ej.: María José Vera"></label>
+    <label class="fld"><span>Grupo / paralelo</span><input id="inGroup" maxlength="30" placeholder="Ej.: Grupo 1"></label>
+    <label class="fld"><span>Código de sala (los que usen el mismo código juegan juntos)</span><input id="inRoom" maxlength="20" value="BRIGADA-1"></label>
+    <label class="fld"><span>Calidad gráfica</span>
+     <select id="inQual"><option value="high">Alta (PC con buena tarjeta)</option><option value="med" selected>Media (recomendada)</option><option value="low">Baja (celular / PC lenta)</option></select></label>
+    <div class="row" style="margin-top:6px">
+     <button class="btn" id="btnPlay">Entrar a la emergencia</button>
+     <button class="btn sec" id="btnHow">¿Cómo se juega?</button>
+     <button class="btn sec" id="btnTeacher">Panel docente</button>
+    </div>
+    <div id="howto" class="howto hidden" style="margin-top:14px">
+     <p><b>Objetivo:</b> atender 9 emergencias en equipo. En cada una das <b>primeros auxilios básicos</b> (RCP, atragantamiento, hemorragias, rescate) y luego <b>primeros auxilios psicológicos (PAP)</b> adaptados a la persona: niñez, adolescencia, adultos mayores, discapacidad o migrantes. Al final de cada PAP <b>grabas un video</b> de cómo le hablarías.</p>
+     <p style="margin-top:8px"><kbd>W A S D</kbd> moverse · <kbd>Shift</kbd> correr · arrastrar el mouse: girar cámara · <kbd>E</kbd> interactuar / rociar extintor · <kbd>F</kbd> agarrar / soltar (como Gang Beasts) · <kbd>C</kbd> agacharse en réplicas · <kbd>Tab</kbd> lista de emergencias · <kbd>T</kbd> chat · <kbd>M</kbd> sonido</p>
+     <p style="margin-top:8px"><b>Sala de Evaluación:</b> el edificio con letrero azul. Acércate a cada atril cuando quieras: tienes <b>1 minuto para leer</b> la pregunta antes de responder. No interrumpe las emergencias.</p>
+     <p style="margin-top:8px"><b>Puesto docente:</b> la carpa de la UPS. Ahí eliges un paso de los PAP o una población (p. ej. «cómo lo haría con un niño») y le grabas tu explicación al docente.</p>
+     <p style="margin-top:8px"><b>Calificación sobre 4,00:</b> primeros auxilios 1,20 · PAP 1,20 · videos 0,90 · quiz 0,50 · explicación al docente 0,20. Tu nota se ve arriba a la izquierda y en la lista (<kbd>Tab</kbd>). Si escribes en vez de grabar, el video vale el 70 %. <b>Cuidado:</b> responder por descarte baja la nota (1.er intento 100 %, 2.º 30 %, 3.º 0 %) y en las secuencias hay pasos trampa que no deben tocarse.</p>
+     <p style="margin-top:8px"><b>Online:</b> todos los que escriban el mismo código de sala aparecen en el mismo mapa. Lo físico (arrastrar heridos, extintor, conos, salvavidas) se comparte; los PAP y videos son individuales.</p>
+    </div>
+   </div>
+   <div class="card">
+    <h3>2 · Elige tu personaje</h3>
+    <canvas id="preview"></canvas>
+    <div class="chars" id="chars"></div>
+    <div class="small" style="color:#9fb1c2;margin-top:10px">Usa audífonos si vas a grabar video. El juego pide permiso de cámara y micrófono solo cuando grabas.</div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- ===== HUD ===== -->
+<div id="hud" class="hidden">
+ <div id="shake"></div><div id="flash"></div>
+ <div class="hud-tl">
+  <div class="nm" id="hName">—</div>
+  <div class="row" style="gap:14px;align-items:flex-end"><div><div class="mini">Puntos</div><div class="sc" id="hScore">0</div></div><div><div class="mini">Nota</div><div class="sc" id="hNota" style="color:#7fe0b0">0,00<span style="font-size:14px;color:#aebdcb"> /4</span></div></div></div>
+  <div class="mini" id="hProg">Emergencias 0/9 · Quiz 0/10</div>
+  <div class="mini" id="hNet">Modo individual</div>
+ </div>
+ <div id="objective">Explora la zona. Las columnas de luz roja marcan emergencias.</div>
+ <canvas id="minimap" width="180" height="180"></canvas>
+ <div id="team"><b>Equipo en la sala</b><div id="teamList">Solo tú</div></div>
+ <div id="stlist" class="hidden"></div>
+ <div id="prompt" class="hidden"></div>
+ <div id="toast"></div>
+ <div id="feed"><div class="msgs" id="msgs"></div><input id="chatIn" class="hidden" maxlength="120" placeholder="Mensaje al equipo… (Enter)"></div>
+</div>
+
+<div id="touch" class="hidden">
+ <div id="joy"><div id="joyK"></div></div>
+ <button class="tb" id="tbE" style="right:24px;bottom:110px">E</button>
+ <button class="tb" id="tbF" style="right:100px;bottom:40px">F<br>agarrar</button>
+ <button class="tb" id="tbRun" style="right:24px;bottom:30px">Correr</button>
+ <button class="tb" id="tbC" style="right:110px;bottom:120px">C</button>
+ <button class="tb" id="tbTab" style="right:24px;bottom:190px;font-size:11px">Lista</button>
+</div>
+
+<div id="modal" class="hidden"><div class="mbox"><div class="mhead"><div><div class="pill" id="mPill">Emergencia</div><h2 id="mTitle">—</h2></div><button class="mclose" id="mClose">Cerrar ✕</button></div><div class="mbody" id="mBody"></div></div></div>
+
+<!-- ===== PANEL DOCENTE ===== -->
+<div id="tpanel" class="hidden">
+ <div class="tp-head"><h2 style="font-size:20px">Panel docente · Rescate PAP 3D</h2><button class="btn sec" id="tpClose">Salir</button></div>
+ <div class="tp-body" id="tpBody"></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { Sky } from 'three/addons/objects/Sky.js';
+
+/* =========================================================
+   CONFIGURACIÓN
+   ========================================================= */
+const APP = 'emergencias-pap';
+const DB = 'https://juegos-ups-default-rtdb.firebaseio.com';
+// Pega aquí la "apiKey" de la app web «Juegos UPS» (Firebase › Configuración del proyecto).
+// Solo la necesita el Panel docente para iniciar sesión. También puedes escribirla en el panel.
+const FIREBASE_API_KEY = '';
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* =========================================================
+   PERSONAJES
+   ========================================================= */
+const CHARS = [
+ { id:'paramedica', n:'Paramédica', shirt:0xb3261e, pants:0x1f2a33, skin:0xc99b78, hair:0x2a1a10, hairStyle:'long', vest:null, head:null, sw:'#b3261e' },
+ { id:'bombero', n:'Bombero', shirt:0x2f2a24, pants:0x2f2a24, skin:0x8d5e3c, hair:0x111111, hairStyle:'short', vest:0xd9a400, head:'helmet', headColor:0xd8b400, sw:'#d9a400' },
+ { id:'psicologa', n:'Psicóloga UPS', shirt:0x16395c, pants:0x3b4652, skin:0xe0b392, hair:0x5a3418, hairStyle:'long', vest:0x1f8f86, head:null, sw:'#1f8f86' },
+ { id:'rescatista', n:'Rescatista', shirt:0xe36414, pants:0x2b3540, skin:0xb07a55, hair:0x1b120c, hairStyle:'short', vest:null, head:'helmet', headColor:0xf2f2f2, sw:'#e36414' },
+ { id:'cruzroja', n:'Voluntario Cruz Roja', shirt:0xf1f1f1, pants:0x2a2f36, skin:0x9a6a48, hair:0x0e0a07, hairStyle:'short', vest:0xc81e1e, head:'cap', headColor:0xc81e1e, sw:'#c81e1e' },
+ { id:'policia', n:'Agente de tránsito', shirt:0x2d4a2e, pants:0x1c2a1d, skin:0xd2a684, hair:0x2b1d12, hairStyle:'short', vest:0xb7e000, head:'cap', headColor:0x1c2a1d, sw:'#b7e000' }
+];
+let selChar = 'psicologa';
+
+/* =========================================================
+   AUDIO
+   ========================================================= */
+let AC = null, master = null, muted = false, rainGain = null;
+function initAudio() {
+ if (AC) return;
+ try {
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  master = AC.createGain(); master.gain.value = 0.6; master.connect(AC.destination);
+  const len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+  const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2500; f.Q.value = 0.4;
+  rainGain = AC.createGain(); rainGain.gain.value = 0.10;
+  src.connect(f); f.connect(rainGain); rainGain.connect(master); src.start();
+ } catch (e) { AC = null; }
+}
+function beep(freq = 880, dur = 0.08, type = 'sine', vol = 0.25) {
+ if (!AC || muted) return;
+ const o = AC.createOscillator(), g = AC.createGain();
+ o.type = type; o.frequency.value = freq; g.gain.value = vol;
+ g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+ o.connect(g); g.connect(master); o.start(); o.stop(AC.currentTime + dur + 0.02);
+}
+function thunder() {
+ if (!AC || muted) return;
+ const len = AC.sampleRate * 3, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+ for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+ const s = AC.createBufferSource(); s.buffer = buf;
+ const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 180;
+ const g = AC.createGain(); g.gain.value = 0.9;
+ s.connect(f); f.connect(g); g.connect(master); s.start();
+}
+const good = () => { beep(660, .1); setTimeout(() => beep(990, .14), 90); };
+const bad = () => beep(180, .22, 'sawtooth', .15);
+
+/* =========================================================
+   RENDERER Y ESCENA
+   ========================================================= */
+const canvas = $('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.45;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x66727e, 0.0115);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 600);
+camera.position.set(0, 6, 30);
+
+const sky = new Sky(); sky.scale.setScalar(4000); scene.add(sky);
+const su = sky.material.uniforms;
+su.turbidity.value = 14; su.rayleigh.value = 2.2; su.mieCoefficient.value = 0.02; su.mieDirectionalG.value = 0.8;
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(68), THREE.MathUtils.degToRad(200));
+su.sunPosition.value.copy(sunDir);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(sky).texture;
+
+const hemi = new THREE.HemisphereLight(0xb9c7d6, 0x3a352c, 1.1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.1);
+sun.position.copy(sunDir).multiplyScalar(80); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const sc = sun.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 1; sc.far = 220;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun); scene.add(sun.target);
+
+/* ---------- texturas procedurales ---------- */
+function ctex(w, h, draw, rx = 1, ry = 1) {
+ const c = document.createElement('canvas'); c.width = w; c.height = h;
+ draw(c.getContext('2d'), w, h);
+ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+ t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8;
+ return t;
+}
+function noise(g, w, h, base, n, amt, size = 2) {
+ g.fillStyle = base; g.fillRect(0, 0, w, h);
+ for (let i = 0; i < n; i++) {
+  const v = Math.floor(rnd(-amt, amt));
+  g.fillStyle = `rgba(${v > 0 ? 255 : 0},${v > 0 ? 255 : 0},${v > 0 ? 255 : 0},${Math.abs(v) / 255})`;
+  g.fillRect(Math.random() * w, Math.random() * h, size, size);
+ }
+}
+const texAsphalt = ctex(512, 512, (g, w, h) => {
+ noise(g, w, h, '#34373b', 26000, 40, 2);
+ g.strokeStyle = 'rgba(10,10,10,.75)'; g.lineWidth = 2;
+ for (let k = 0; k < 7; k++) { g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let j = 0; j < 12; j++) { x += rnd(-30, 30); y += rnd(-30, 30); g.lineTo(x, y); } g.stroke(); }
+ for (let k = 0; k < 18; k++) { g.fillStyle = 'rgba(20,24,30,.35)'; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, rnd(10, 50), rnd(6, 25), rnd(0, 3), 0, 7); g.fill(); }
+}, 10, 1);
+const texGround = ctex(512, 512, (g, w, h) => {
+ noise(g, w, h, '#4a4b37', 30000, 46, 3);
+ for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(${rnd(60, 90)},${rnd(55, 75)},${rnd(35, 45)},.35)`; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, rnd(10, 60), rnd(10, 40), 0, 0, 7); g.fill(); }
+}, 40, 40);
+const texSidewalk = ctex(256, 256, (g, w, h) => {
+ noise(g, w, h, '#8d8a83', 9000, 30, 2);
+ g.strokeStyle = 'rgba(40,40,40,.5)'; g.lineWidth = 2;
+ for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); }
+}, 40, 1);
+function facadeTex(wall, glass, broken) {
+ return ctex(256, 384, (g, w, h) => {
+  noise(g, w, h, wall, 7000, 26, 2);
+  for (let f = 0; f < 3; f++) for (let c = 0; c < 2; c++) {
+   const x = 28 + c * 128, y = 22 + f * 128, ww = 72, hh = 84;
+   g.fillStyle = '#1b1f24'; g.fillRect(x - 4, y - 4, ww + 8, hh + 8);
+   const gr = g.createLinearGradient(x, y, x + ww, y + hh); gr.addColorStop(0, glass); gr.addColorStop(1, '#0c1218');
+   g.fillStyle = gr; g.fillRect(x, y, ww, hh);
+   g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(x, y, ww, 6);
+   g.strokeStyle = '#2b3038'; g.lineWidth = 3; g.beginPath(); g.moveTo(x + ww / 2, y); g.lineTo(x + ww / 2, y + hh); g.stroke();
+   if (broken && Math.random() < 0.35) { g.fillStyle = '#050608'; g.beginPath(); g.moveTo(x + rnd(0, ww), y); g.lineTo(x + ww, y + rnd(0, hh)); g.lineTo(x + rnd(0, ww), y + hh); g.lineTo(x, y + rnd(0, hh)); g.fill(); }
+  }
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 120, w, 6); g.fillRect(0, 248, w, 6);
+  g.strokeStyle = 'rgba(20,20,20,.6)'; g.lineWidth = 2;
+  if (broken) { g.beginPath(); let x = rnd(0, w), y = 0; g.moveTo(x, y); for (let j = 0; j < 10; j++) { x += rnd(-25, 25); y += 40; g.lineTo(x, y); } g.stroke(); }
+ });
+}
+const FACADES = [
+ facadeTex('#b9ad98', '#5d7588', true), facadeTex('#8e8f8c', '#4e6a7e', false),
+ facadeTex('#a76f55', '#6a8496', true), facadeTex('#c9c3b5', '#466073', false),
+ facadeTex('#7c8f9a', '#3e5568', true)
+];
+const texRoof = ctex(128, 128, (g, w, h) => noise(g, w, h, '#3b3d40', 3000, 30, 2));
+function glowTex(inner, outer) {
+ return ctex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, inner); r.addColorStop(0.4, outer); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+}
+const texFire = glowTex('rgba(255,240,180,1)', 'rgba(255,120,20,.7)');
+const texSmoke = glowTex('rgba(90,90,90,.55)', 'rgba(70,70,70,.25)');
+const texSpark = glowTex('rgba(220,240,255,1)', 'rgba(120,170,255,.6)');
+const texFoam = glowTex('rgba(255,255,255,.9)', 'rgba(230,235,240,.5)');
+
+/* ---------- materiales ---------- */
+const M = (color, rough = 0.8, metal = 0, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: rough, metalness: metal }, extra));
+const matAsphalt = new THREE.MeshStandardMaterial({ map: texAsphalt, roughness: 0.38, metalness: 0.05, color: 0x9a9a9a });
+const matGround = new THREE.MeshStandardMaterial({ map: texGround, roughness: 0.95 });
+const matSidewalk = new THREE.MeshStandardMaterial({ map: texSidewalk, roughness: 0.75 });
+const matWhite = M(0xe8e8e8, 0.6), matYellow = M(0xd9b02c, 0.6);
+const matConcrete = M(0x8a8780, 0.9), matRubble = M(0x6f6a61, 0.95);
+const matRubber = M(0x161616, 0.9), matRim = M(0x9aa1a8, 0.3, 0.8);
+const matGlass = new THREE.MeshPhysicalMaterial({ color: 0x1a2530, roughness: 0.08, metalness: 0.2, clearcoat: 1 });
+const matWater = new THREE.MeshPhysicalMaterial({ color: 0x4a4a32, roughness: 0.12, metalness: 0.0, clearcoat: 0.8, transparent: true, opacity: 0.93 });
+const matPuddle = new THREE.MeshPhysicalMaterial({ color: 0x2a3038, roughness: 0.04, metalness: 0.4, clearcoat: 1, transparent: true, opacity: 0.75 });
+
+/* =========================================================
+   MUNDO
+   ========================================================= */
+const colliders = [];   // {x1,x2,z1,z2}
+function addCol(x, z, w, d, rot = 0) {
+ const c = Math.abs(Math.cos(rot)), s = Math.abs(Math.sin(rot));
+ const hw = (w * c + d * s) / 2, hd = (w * s + d * c) / 2;
+ colliders.push({ x1: x - hw, x2: x + hw, z1: z - hd, z2: z + hd });
+}
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene, shadow = true) {
+ const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+ if (shadow) { m.castShadow = true; m.receiveShadow = true; }
+ parent.add(m); return m;
+}
+// suelo
+const ground = mesh(new THREE.PlaneGeometry(260, 260), matGround, 0, 0, 0, scene, false);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+// calles
+const roadEW = mesh(new THREE.PlaneGeometry(240, 14), matAsphalt, 0, 0.02, 0, scene, false); roadEW.rotation.x = -Math.PI / 2; roadEW.receiveShadow = true;
+const texA2 = texAsphalt.clone(); texA2.needsUpdate = true; texA2.repeat.set(1.4, 24);
+const roadNS = mesh(new THREE.PlaneGeometry(14, 240), new THREE.MeshStandardMaterial({ map: texA2, roughness: 0.38, metalness: 0.05, color: 0x9a9a9a }), 0, 0.025, 0, scene, false); roadNS.rotation.x = -Math.PI / 2; roadNS.receiveShadow = true;
+// veredas
+function sidewalk(x, z, w, d) { const m = mesh(new THREE.BoxGeometry(w, 0.18, d), matSidewalk, x, 0.09, z, scene, false); m.receiveShadow = true; }
+sidewalk(-63.5, 9.5, 113, 5); sidewalk(63.5, 9.5, 113, 5); sidewalk(-63.5, -9.5, 113, 5); sidewalk(63.5, -9.5, 113, 5);
+sidewalk(9.5, 63.5, 5, 113); sidewalk(-9.5, 63.5, 5, 113); sidewalk(9.5, -63.5, 5, 113); sidewalk(-9.5, -63.5, 5, 113);
+// marcas viales
+for (let x = -118; x < 118; x += 6) { if (Math.abs(x) < 9) continue; const m = mesh(new THREE.PlaneGeometry(3, 0.18), matYellow, x, 0.035, 0, scene, false); m.rotation.x = -Math.PI / 2; }
+for (let z = -118; z < 118; z += 6) { if (Math.abs(z) < 9) continue; const m = mesh(new THREE.PlaneGeometry(0.18, 3), matYellow, 0, 0.036, z, scene, false); m.rotation.x = -Math.PI / 2; }
+for (let i = -3; i <= 3; i++) { [[i * 1.6, 8], [i * 1.6, -8]].forEach(([a, b]) => { const m = mesh(new THREE.PlaneGeometry(0.8, 2.4), matWhite, a, 0.037, b, scene, false); m.rotation.x = -Math.PI / 2; }); [[8, i * 1.6], [-8, i * 1.6]].forEach(([a, b]) => { const m = mesh(new THREE.PlaneGeometry(2.4, 0.8), matWhite, a, 0.037, b, scene, false); m.rotation.x = -Math.PI / 2; }); }
+// charcos
+[[12, 3], [-15, -4], [22, -2], [-3, 22], [4, -26], [-40, 3], [44, 4], [-24, -32], [-21, -33], [30, 25]].forEach(([x, z]) => {
+ const p = mesh(new THREE.CircleGeometry(rnd(1.2, 2.6), 24), matPuddle, x, 0.045, z, scene, false); p.rotation.x = -Math.PI / 2; p.scale.y = rnd(0.5, 1);
+});
+// grietas del sismo
+for (let k = 0; k < 14; k++) {
+ const g = mesh(new THREE.PlaneGeometry(rnd(3, 9), rnd(0.12, 0.35)), M(0x0a0a0a, 1), rnd(-90, 90), 0.04, rnd(-6, 6), scene, false);
+ g.rotation.x = -Math.PI / 2; g.rotation.z = rnd(-0.6, 0.6);
+}
+
+/* ---------- edificios ---------- */
+function building(x, z, w, d, h, variant, tilt = 0) {
+ const ft = FACADES[variant % FACADES.length].clone(); ft.needsUpdate = true; ft.repeat.set(Math.max(1, Math.round(w / 6)), Math.max(1, Math.round(h / 9)));
+ const fs = FACADES[variant % FACADES.length].clone(); fs.needsUpdate = true; fs.repeat.set(Math.max(1, Math.round(d / 6)), Math.max(1, Math.round(h / 9)));
+ const mf = new THREE.MeshStandardMaterial({ map: ft, roughness: 0.82 });
+ const ms = new THREE.MeshStandardMaterial({ map: fs, roughness: 0.82 });
+ const mr = new THREE.MeshStandardMaterial({ map: texRoof, roughness: 0.9 });
+ const b = mesh(new THREE.BoxGeometry(w, h, d), [ms, ms, mr, mr, mf, mf], x, h / 2, z);
+ b.rotation.z = tilt;
+ const cor = mesh(new THREE.BoxGeometry(w + 0.4, 0.5, d + 0.4), matConcrete, x, h + 0.25, z); cor.rotation.z = tilt;
+ addCol(x, z, w, d);
+ return b;
+}
+const BLD = [
+ // norte de la vía E-O (z<-12)
+ [-20, -20, 12, 10, 15, 0], [-88, -22, 14, 12, 21, 1], [-100, -45, 12, 12, 12, 2], [24, -24, 12, 12, 18, 3], [76, -22, 14, 12, 24, 4], [96, -45, 12, 14, 15, 0], [30, -60, 14, 12, 12, 1], [-30, -70, 14, 14, 18, 2], [70, -70, 14, 14, 21, 3], [-90, -80, 14, 14, 15, 4],
+ // sur (z>12)
+ [-20, 22, 10, 12, 12, 2], [-88, 22, 14, 12, 18, 3], [-100, 50, 12, 14, 15, 4], [72, 22, 14, 12, 15, 0], [96, 48, 12, 14, 24, 1], [62, 70, 14, 14, 18, 2], [-70, 75, 14, 14, 12, 3], [25, 80, 14, 12, 21, 4], [-25, 85, 14, 12, 15, 0]
+];
+BLD.forEach(b => building(...b));
+// edificio colapsado parcialmente
+{ const b = building(-80, -45, 12, 10, 9, 4, 0.08); const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), matRubble, 60); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); for (let i = 0; i < 60; i++) { const s = rnd(0.3, 1.2); e.set(rnd(0, 3), rnd(0, 3), rnd(0, 3)); q.setFromEuler(e); m4.compose(new THREE.Vector3(-80 + rnd(-8, 8), s * 0.4, -38 + rnd(-3, 3)), q, new THREE.Vector3(s, s * 0.7, s)); rocks.setMatrixAt(i, m4); } rocks.castShadow = rocks.receiveShadow = true; scene.add(rocks); addCol(-80, -38, 14, 4); }
+// deslizamiento al norte
+{ const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), M(0x6b5a45, 1), 140); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); for (let i = 0; i < 140; i++) { const s = rnd(0.4, 2.2); e.set(rnd(0, 3), rnd(0, 3), rnd(0, 3)); q.setFromEuler(e); m4.compose(new THREE.Vector3(rnd(-12, 12), s * 0.5, -96 + rnd(-6, 6)), q, new THREE.Vector3(s, s * 0.8, s)); rocks.setMatrixAt(i, m4); } rocks.castShadow = rocks.receiveShadow = true; scene.add(rocks); addCol(0, -96, 26, 12);
+ const hill = mesh(new THREE.SphereGeometry(30, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(0x4b5233, 1), 0, -8, -125); hill.scale.y = 0.9; }
+
+/* ---------- árboles y postes ---------- */
+const matTrunk = M(0x4a3726, 0.95), matLeaf = M(0x2f4a25, 0.9);
+function tree(x, z, fallen = false) {
+ const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+ mesh(new THREE.CylinderGeometry(0.16, 0.24, 3.2, 8), matTrunk, 0, 1.6, 0, g);
+ for (let i = 0; i < 4; i++) mesh(new THREE.IcosahedronGeometry(rnd(1.1, 1.6), 1), matLeaf, rnd(-0.7, 0.7), 3.4 + rnd(0, 1.2), rnd(-0.7, 0.7), g);
+ if (fallen) { g.rotation.z = Math.PI / 2 - 0.12; g.position.y = 0.3; addCol(x - 2.5, z, 5, 1.5); } else addCol(x, z, 0.6, 0.6);
+}
+[[-50, 12], [-36, 12], [40, 12], [58, 12], [-58, -12], [-12, 45], [12, -45], [12, 60], [-12, -60], [50, -12], [86, 12], [-12, 30]].forEach(([x, z]) => tree(x, z));
+tree(48, -5, true);
+function streetlight(x, z, ry) {
+ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+ mesh(new THREE.CylinderGeometry(0.08, 0.12, 7, 8), M(0x50565c, 0.5, 0.6), 0, 3.5, 0, g);
+ mesh(new THREE.BoxGeometry(0.2, 0.12, 1.6), M(0x50565c, 0.5, 0.6), 0, 7, 0.75, g);
+ addCol(x, z, 0.4, 0.4);
+}
+for (let x = -100; x <= 100; x += 25) { if (Math.abs(x) < 10) continue; streetlight(x, 11.5, Math.PI); streetlight(x + 12, -11.5, 0); }
+
+/* ---------- vehículos ---------- */
+function car(color, x, z, ry, opts = {}) {
+ const g = new THREE.Group(); g.position.set(x, opts.y || 0, z); g.rotation.y = ry; scene.add(g);
+ const paint = new THREE.MeshPhysicalMaterial({ color, roughness: 0.35, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.15 });
+ const L = opts.len || 4.3, W = opts.wid || 1.85;
+ mesh(new THREE.BoxGeometry(L, 0.62, W), paint, 0, 0.62, 0, g);
+ const cab = mesh(new THREE.BoxGeometry(L * 0.5, 0.55, W * 0.9), matGlass, -L * 0.05, 1.2, 0, g);
+ mesh(new THREE.BoxGeometry(L * 0.46, 0.06, W * 0.86), paint, -L * 0.05, 1.49, 0, g);
+ [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const wh = mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 18), matRubber, a * L * 0.32, 0.36, b * W * 0.48, g); wh.rotation.x = Math.PI / 2; const rm = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.28, 12), matRim, a * L * 0.32, 0.36, b * W * 0.48, g); rm.rotation.x = Math.PI / 2; });
+ mesh(new THREE.BoxGeometry(0.05, 0.14, 0.4), M(0xfff6d8, 0.2, 0, { emissive: 0xfff2c0, emissiveIntensity: opts.lights ? 2 : 0.2 }), L / 2, 0.7, W * 0.32, g);
+ mesh(new THREE.BoxGeometry(0.05, 0.14, 0.4), M(0xfff6d8, 0.2, 0, { emissive: 0xfff2c0, emissiveIntensity: opts.lights ? 2 : 0.2 }), L / 2, 0.7, -W * 0.32, g);
+ mesh(new THREE.BoxGeometry(0.05, 0.12, 0.35), M(0x990000, 0.3, 0, { emissive: 0xff1010, emissiveIntensity: 0.8 }), -L / 2, 0.72, W * 0.34, g);
+ mesh(new THREE.BoxGeometry(0.05, 0.12, 0.35), M(0x990000, 0.3, 0, { emissive: 0xff1010, emissiveIntensity: 0.8 }), -L / 2, 0.72, -W * 0.34, g);
+ if (opts.crushed) { g.children[0].scale.set(0.92, 1, 1); g.children[0].position.x = -0.15; cab.rotation.z = 0.08; }
+ if (opts.roll) g.rotation.z = opts.roll;
+ if (!opts.noCol) addCol(x, z, L, W, ry);
+ return g;
+}
+function emergencyVehicle(x, z, ry, kind) {
+ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+ const body = kind === 'amb' ? M(0xf4f4f2, 0.4, 0.3) : M(0x1a2733, 0.35, 0.5);
+ mesh(new THREE.BoxGeometry(5.4, 2.1, 2.1), body, 0, 1.45, 0, g);
+ mesh(new THREE.BoxGeometry(1.3, 0.9, 2.0), matGlass, 2.3, 1.9, 0, g);
+ mesh(new THREE.BoxGeometry(5.42, 0.25, 2.12), M(kind === 'amb' ? 0xc81e1e : 0xf2f2f2, 0.5), 0, 1.25, 0, g);
+ [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => { const wh = mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 18), matRubber, a * 1.8, 0.42, b * 1.0, g); wh.rotation.x = Math.PI / 2; });
+ const lr = mesh(new THREE.BoxGeometry(0.3, 0.18, 0.7), M(0xff0000, 0.3, 0, { emissive: 0xff0000, emissiveIntensity: 3 }), 1.6, 2.6, -0.45, g);
+ const lb = mesh(new THREE.BoxGeometry(0.3, 0.18, 0.7), M(0x0033ff, 0.3, 0, { emissive: 0x2050ff, emissiveIntensity: 3 }), 1.6, 2.6, 0.45, g);
+ addCol(x, z, 5.4, 2.1, ry);
+ flashers.push({ lr, lb });
+ return g;
+}
+const flashers = [];
+const sirenLights = [new THREE.PointLight(0xff2020, 0, 18), new THREE.PointLight(0x2040ff, 0, 18)];
+sirenLights.forEach(l => scene.add(l));
+
+// tráfico detenido / accidentes
+car(0x8a8f96, 70, -4, 0.1, {}); car(0x2b4f7a, 62, 4, Math.PI - 0.2, {}); car(0x6d1f1f, -70, 3, Math.PI, {}); car(0xd9d4c4, -92, -3, 0.05, {});
+car(0x3a3a3a, 3, 70, Math.PI / 2, {}); car(0x7a6a2a, -3, -75, -Math.PI / 2, {});
+const ambulance = emergencyVehicle(14, 14.5, 0, 'amb');
+emergencyVehicle(-8, 22, Math.PI / 2, 'pol');
+
+/* ---------- etiquetas ---------- */
+function label(text, sub, color = '#ffffff', bg = 'rgba(11,21,32,.82)') {
+ const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+ g.fillStyle = bg; const r = 26; g.beginPath(); g.roundRect ? g.roundRect(4, 8, 504, 112, r) : g.rect(4, 8, 504, 112); g.fill();
+ g.fillStyle = color; g.font = '600 44px IBM Plex Sans, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+ g.fillText(text, 256, sub ? 48 : 64);
+ if (sub) { g.fillStyle = '#c9d6e2'; g.font = '30px IBM Plex Sans, sans-serif'; g.fillText(sub, 256, 92); }
+ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
+ s.scale.set(2.6, 0.65, 1); s.renderOrder = 10; return s;
+}
+function signBoard(text, x, y, z, ry, w = 8, color = '#0f2a44') {
+ const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const g = c.getContext('2d');
+ g.fillStyle = color; g.fillRect(0, 0, 1024, 160); g.fillStyle = '#fff'; g.font = '700 74px IBM Plex Sans, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 512, 84);
+ g.fillStyle = '#d99a2b'; g.fillRect(0, 148, 1024, 12);
+ const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+ const m = mesh(new THREE.PlaneGeometry(w, w * 0.156), new THREE.MeshStandardMaterial({ map: t, roughness: 0.5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.35 }), x, y, z, scene, false);
+ m.rotation.y = ry; return m;
+}
+
+/* =========================================================
+   HUMANOIDES Y PERRO
+   ========================================================= */
+const SKINS = [0xe0b392, 0xc99b78, 0xa8754f, 0x8d5e3c, 0x6b4430];
+const capsule = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
+function makeHuman(o = {}) {
+ const g = new THREE.Group(), root = new THREE.Group(); g.add(root);
+ const skin = M(o.skin ?? SKINS[Math.floor(Math.random() * SKINS.length)], 0.55);
+ const shirt = M(o.shirt ?? 0x556677, 0.85), pants = M(o.pants ?? 0x2b3138, 0.9), shoe = M(0x151515, 0.6);
+ const hips = [], knees = [], sh = [], el = [];
+ for (const s of [-1, 1]) {
+  const hip = new THREE.Group(); hip.position.set(0.1 * s, 0.95, 0); root.add(hip);
+  mesh(capsule(0.085, 0.36), pants, 0, -0.23, 0, hip);
+  const knee = new THREE.Group(); knee.position.y = -0.46; hip.add(knee);
+  mesh(capsule(0.07, 0.36), pants, 0, -0.22, 0, knee);
+  mesh(new THREE.BoxGeometry(0.12, 0.09, 0.27), shoe, 0, -0.45, 0.05, knee);
+  hips.push(hip); knees.push(knee);
+ }
+ const pelvis = mesh(new THREE.SphereGeometry(0.19, 16, 10), pants, 0, 0.98, 0, root); pelvis.scale.set(1.05, 0.7, 0.75);
+ const torso = mesh(capsule(0.17, 0.36), shirt, 0, 1.3, 0, root); torso.scale.set(1.18, 1, 0.72);
+ if (o.vest) {
+  const vm = M(o.vest, 0.6);
+  const v = mesh(new THREE.CylinderGeometry(0.205, 0.2, 0.42, 18), vm, 0, 1.3, 0, root); v.scale.set(1.2, 1, 0.78);
+  const st = M(0xdde3e6, 0.25, 0.6, { emissive: 0x666666, emissiveIntensity: 0.4 });
+  [1.2, 1.38].forEach(y => { const r = mesh(new THREE.CylinderGeometry(0.212, 0.212, 0.035, 18), st, 0, y, 0, root); r.scale.set(1.2, 1, 0.78); });
+ }
+ mesh(new THREE.CylinderGeometry(0.05, 0.055, 0.12, 10), skin, 0, 1.64, 0, root);
+ const head = new THREE.Group(); head.position.y = 1.78; root.add(head);
+ const hd = mesh(new THREE.SphereGeometry(0.115, 24, 18), skin, 0, 0, 0, head); hd.scale.set(0.9, 1.1, 1);
+ mesh(new THREE.SphereGeometry(0.02, 8, 6), skin, 0, -0.01, 0.112, head);
+ const eyeM = M(0x111111, 0.3);
+ mesh(new THREE.SphereGeometry(0.013, 8, 6), eyeM, -0.038, 0.025, 0.098, head);
+ mesh(new THREE.SphereGeometry(0.013, 8, 6), eyeM, 0.038, 0.025, 0.098, head);
+ mesh(new THREE.SphereGeometry(0.025, 8, 6), skin, -0.105, 0, 0, head); mesh(new THREE.SphereGeometry(0.025, 8, 6), skin, 0.105, 0, 0, head);
+ const hairM = M(o.hair ?? 0x1d140d, 0.9);
+ if (o.hairStyle !== 'bald') { const hh = mesh(new THREE.SphereGeometry(0.124, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), hairM, 0, 0.02, -0.012, head); hh.scale.set(0.95, 1.08, 1.04); }
+ if (o.hairStyle === 'long') { const lh = mesh(capsule(0.1, 0.2), hairM, 0, -0.12, -0.06, head); lh.scale.set(1.1, 1, 0.55); }
+ if (o.hairStyle === 'gray') { hairM.color.set(0xbdbdbd); }
+ if (o.head === 'helmet') { const hm = mesh(new THREE.SphereGeometry(0.145, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), M(o.headColor ?? 0xffffff, 0.35, 0.1), 0, 0.03, 0, head); hm.scale.set(1, 1, 1.12); const br = mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 24), M(o.headColor ?? 0xffffff, 0.35), 0, 0.02, -0.01, head); br.scale.set(1, 1, 1.15); }
+ if (o.head === 'cap') { mesh(new THREE.SphereGeometry(0.128, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), M(o.headColor ?? 0x222222, 0.7), 0, 0.03, 0, head); mesh(new THREE.BoxGeometry(0.17, 0.015, 0.11), M(o.headColor ?? 0x222222, 0.7), 0, 0.035, 0.13, head); }
+ if (o.glasses) { const gm = M(0x222222, 0.3, 0.5); mesh(new THREE.TorusGeometry(0.028, 0.005, 6, 16), gm, -0.04, 0.025, 0.11, head); mesh(new THREE.TorusGeometry(0.028, 0.005, 6, 16), gm, 0.04, 0.025, 0.11, head); }
+ for (const s of [-1, 1]) {
+  const shd = new THREE.Group(); shd.position.set(0.255 * s, 1.52, 0); root.add(shd);
+  mesh(capsule(0.056, 0.22), shirt, 0, -0.15, 0, shd);
+  const elb = new THREE.Group(); elb.position.y = -0.31; shd.add(elb);
+  mesh(capsule(0.048, 0.2), o.longSleeve ? shirt : skin, 0, -0.13, 0, elb);
+  mesh(new THREE.SphereGeometry(0.052, 10, 8), skin, 0, -0.28, 0.01, elb);
+  sh.push(shd); el.push(elb);
+ }
+ g.scale.setScalar(o.scale || 1);
+ return { g, root, hips, knees, sh, el, head, phase: Math.random() * 6, pose: 'idle' };
+}
+function poseHuman(h, pose, t, moveAmt = 0) {
+ const r = h.root; r.rotation.set(0, 0, 0); r.position.set(0, 0, 0);
+ const s = Math.sin(h.phase), c = Math.cos(h.phase);
+ const set = (arr, i, x = 0, y = 0, z = 0) => arr[i].rotation.set(x, y, z);
+ for (let i = 0; i < 2; i++) { set(h.hips, i); set(h.knees, i); set(h.sh, i, 0, 0, (i ? -1 : 1) * -0.08); set(h.el, i, -0.15); }
+ h.head.rotation.set(0, 0, 0);
+ const breath = Math.sin(t * 2) * 0.02;
+ if (pose === 'walk' || pose === 'run') {
+  const a = pose === 'run' ? 0.85 : 0.55;
+  set(h.hips, 0, s * a); set(h.hips, 1, -s * a);
+  set(h.knees, 0, Math.max(0, -c) * a * 1.4); set(h.knees, 1, Math.max(0, c) * a * 1.4);
+  set(h.sh, 0, -s * a * 0.9, 0, 0.08); set(h.sh, 1, s * a * 0.9, 0, -0.08);
+  set(h.el, 0, -0.3 - (pose === 'run' ? 0.9 : 0)); set(h.el, 1, -0.3 - (pose === 'run' ? 0.9 : 0));
+  r.position.y = Math.abs(s) * 0.04; r.rotation.z = s * 0.04;
+ } else if (pose === 'grab' || pose === 'grabwalk') {
+  // brazos extendidos al frente, estilo Gang Beasts (bamboleo)
+  const wob = Math.sin(t * 6) * 0.08;
+  set(h.sh, 0, -1.5 + wob, 0, 0.12); set(h.sh, 1, -1.5 - wob, 0, -0.12); set(h.el, 0, -0.05); set(h.el, 1, -0.05);
+  if (pose === 'grabwalk') { const a = 0.45; set(h.hips, 0, s * a); set(h.hips, 1, -s * a); set(h.knees, 0, Math.max(0, -c) * 0.6); set(h.knees, 1, Math.max(0, c) * 0.6); r.rotation.z = s * 0.08; r.rotation.x = 0.12; }
+ } else if (pose === 'lying') {
+  r.rotation.x = -Math.PI / 2; r.position.y = 0.14; r.position.z = 0.9;
+  set(h.sh, 0, 0, 0, 0.25); set(h.sh, 1, 0, 0, -0.25);
+ } else if (pose === 'dragged') {
+  r.rotation.x = -1.2; r.position.y = 0.35; r.position.z = 0.6; set(h.sh, 0, -2.9, 0, 0.1); set(h.sh, 1, -2.9, 0, -0.1); set(h.hips, 0, 0.1); set(h.hips, 1, -0.05);
+ } else if (pose === 'carried') {
+  r.rotation.x = -0.1; set(h.hips, 0, -1.2); set(h.hips, 1, -1.3); set(h.knees, 0, 1.2); set(h.knees, 1, 1.4); set(h.sh, 0, -0.6, 0, 0.6); set(h.sh, 1, -0.6, 0, -0.6);
+ } else if (pose === 'sit') {
+  set(h.hips, 0, -1.45); set(h.hips, 1, -1.45); set(h.knees, 0, 1.45); set(h.knees, 1, 1.45); r.position.y = -0.47;
+  set(h.sh, 0, -0.5, 0, 0.1); set(h.sh, 1, -0.5, 0, -0.1); set(h.el, 0, -0.9); set(h.el, 1, -0.9); h.head.rotation.x = 0.25 + breath;
+ } else if (pose === 'kneel') {
+  set(h.hips, 0, -0.1); set(h.hips, 1, -1.5); set(h.knees, 0, 1.6); set(h.knees, 1, 1.5); r.position.y = -0.42; r.rotation.x = 0.15;
+  set(h.sh, 0, -1.2, 0, 0.1); set(h.sh, 1, -1.2, 0, -0.1);
+ } else if (pose === 'cpr') {
+  set(h.hips, 0, -0.1); set(h.hips, 1, -0.1); set(h.knees, 0, 1.6); set(h.knees, 1, 1.6); r.position.y = -0.5 + Math.abs(Math.sin(t * 11)) * 0.04; r.rotation.x = 0.55;
+  set(h.sh, 0, -1.0, 0, 0.25); set(h.sh, 1, -1.0, 0, -0.25);
+ } else if (pose === 'choking') {
+  set(h.sh, 0, -1.0, 0, 0.7); set(h.sh, 1, -1.0, 0, -0.7); set(h.el, 0, -2.3, 0.4); set(h.el, 1, -2.3, -0.4); r.rotation.x = 0.25 + Math.sin(t * 9) * 0.05; h.head.rotation.x = -0.3;
+ } else if (pose === 'panic' || pose === 'cry') {
+  const a = pose === 'panic' ? 1 : 0.3;
+  set(h.sh, 0, -2.6 + Math.sin(t * 7) * 0.3 * a, 0, 0.3); set(h.sh, 1, -2.6 + Math.cos(t * 7) * 0.3 * a, 0, -0.3);
+  if (pose === 'cry') { set(h.sh, 0, -1.6, 0, 0.5); set(h.sh, 1, -1.6, 0, -0.5); set(h.el, 0, -2.2); set(h.el, 1, -2.2); h.head.rotation.x = 0.35; }
+  r.position.y = pose === 'panic' ? Math.abs(Math.sin(t * 8)) * 0.05 : 0;
+ } else if (pose === 'phone') {
+  set(h.sh, 1, -1.4, 0, -0.2); set(h.el, 1, -1.1); h.head.rotation.x = 0.1;
+ } else if (pose === 'loot') {
+  set(h.sh, 0, -1.0, 0, 0.3); set(h.sh, 1, -1.0, 0, -0.3); set(h.el, 0, -1.2); set(h.el, 1, -1.2);
+  const a = moveAmt > 0 ? 0.5 : 0; set(h.hips, 0, s * a); set(h.hips, 1, -s * a);
+ } else if (pose === 'swim') {
+  r.position.y = -1.25 + Math.sin(t * 3) * 0.08; set(h.sh, 0, -2.6 + Math.sin(t * 6) * 0.6, 0, 0.3); set(h.sh, 1, -2.6 + Math.cos(t * 6) * 0.6, 0, -0.3);
+ } else if (pose === 'crouch') {
+  set(h.hips, 0, -1.6); set(h.hips, 1, -1.6); set(h.knees, 0, 2.2); set(h.knees, 1, 2.2); r.position.y = -0.55; r.rotation.x = 0.6; set(h.sh, 0, -2.6, 0, 0.5); set(h.sh, 1, -2.6, 0, -0.5); set(h.el, 0, -2.0); set(h.el, 1, -2.0);
+ } else if (pose === 'teach') {
+  set(h.sh, 1, -0.7 + Math.sin(t * 1.5) * 0.2, 0, -0.3); set(h.el, 1, -1.2); set(h.sh, 0, -0.8, 0, 0.2); set(h.el, 0, -1.6);
+ } else if (pose === 'holdbaby') {
+  set(h.sh, 0, -0.9, 0, 0.35); set(h.sh, 1, -0.9, 0, -0.35); set(h.el, 0, -1.4, 0.6); set(h.el, 1, -1.4, -0.6);
+ } else {
+  r.position.y = breath * 0.3; set(h.sh, 0, Math.sin(t * 1.3 + h.phase) * 0.04, 0, 0.1); set(h.sh, 1, -Math.sin(t * 1.3 + h.phase) * 0.04, 0, -0.1);
+ }
+}
+function makeDog() {
+ const g = new THREE.Group(), fur = M(0x9a6a3a, 0.95), dark = M(0x2a1a0f, 0.9);
+ const body = mesh(capsule(0.17, 0.5), fur, 0, 0.45, 0, g); body.rotation.z = Math.PI / 2;
+ const head = mesh(new THREE.SphereGeometry(0.15, 14, 10), fur, 0.48, 0.62, 0, g);
+ mesh(new THREE.BoxGeometry(0.16, 0.1, 0.11), fur, 0.62, 0.58, 0, g);
+ mesh(new THREE.SphereGeometry(0.03, 8, 6), dark, 0.71, 0.6, 0, g);
+ [[-1], [1]].forEach(([s]) => { const e = mesh(new THREE.ConeGeometry(0.05, 0.12, 8), dark, 0.45, 0.76, 0.08 * s, g); e.rotation.x = 0.3 * s; });
+ [[0.25, 0.1], [0.25, -0.1], [-0.25, 0.1], [-0.25, -0.1]].forEach(([x, z]) => mesh(capsule(0.04, 0.25), fur, x, 0.18, z, g));
+ const tail = mesh(capsule(0.025, 0.25), fur, -0.48, 0.55, 0, g); tail.rotation.z = 0.9;
+ return g;
+}
+
+/* =========================================================
+   ELEMENTOS ESPECIALES DEL MAPA
+   ========================================================= */
+// canal inundado (x -62..-54) con puente en la vía
+const canal = { x1: -62, x2: -54 };
+const water = mesh(new THREE.PlaneGeometry(8, 240, 8, 120), matWater, -58, -0.35, 0, scene, false); water.rotation.x = -Math.PI / 2; water.receiveShadow = true;
+const waterPos = water.geometry.attributes.position; const waterBase = Float32Array.from(waterPos.array);
+mesh(new THREE.BoxGeometry(0.6, 1.6, 240), matConcrete, -62.3, -0.2, 0); mesh(new THREE.BoxGeometry(0.6, 1.6, 240), matConcrete, -53.7, -0.2, 0);
+mesh(new THREE.BoxGeometry(10, 0.5, 15), matConcrete, -58, 0.05, 0);
+mesh(new THREE.BoxGeometry(10, 1, 0.3), matConcrete, -58, 0.6, 7.4); mesh(new THREE.BoxGeometry(10, 1, 0.3), matConcrete, -58, 0.6, -7.4);
+colliders.push({ x1: -62.6, x2: -53.4, z1: -130, z2: -7.6 }, { x1: -62.6, x2: -53.4, z1: 7.6, z2: 130 });
+// barandas puente
+addCol(-58, 7.6, 10, 0.3); addCol(-58, -7.6, 10, 0.3);
+// auto hundido en el canal
+const sunkCar = car(0x5d6e7a, -58.5, -26, 0.4, { y: -0.9, noCol: true }); sunkCar.rotation.z = 0.25;
+
+// cable eléctrico caído (estación perro)
+const pole = mesh(new THREE.CylinderGeometry(0.14, 0.2, 9, 10), M(0x6b6258, 0.9), -27, 3.6, -28);
+pole.rotation.z = 0.5; addCol(-28, -28, 1, 1);
+const cableCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-29.1, 7.6, -28), new THREE.Vector3(-26, 3, -29.5), new THREE.Vector3(-23.5, 0.08, -31.5), new THREE.Vector3(-21.5, 0.06, -33.5)]);
+mesh(new THREE.TubeGeometry(cableCurve, 40, 0.03, 6), M(0x111111, 0.6));
+const sparks = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Array(60 * 3).fill(0), 3)), new THREE.PointsMaterial({ map: texSpark, size: 0.25, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xcfe4ff }));
+scene.add(sparks);
+const sparkLight = new THREE.PointLight(0x9fc8ff, 0, 10); sparkLight.position.set(-22, 0.4, -33); scene.add(sparkLight);
+
+// moto caída + fuego (estación incendio)
+{ const m = new THREE.Group(); m.position.set(-27, 0.3, -2.5); m.rotation.set(0, 0.6, Math.PI / 2 - 0.1); scene.add(m);
+ mesh(new THREE.BoxGeometry(1.4, 0.35, 0.3), M(0x1a3c7a, 0.35, 0.5), 0, 0.5, 0, m);
+ [-0.65, 0.65].forEach(x => { const w = mesh(new THREE.TorusGeometry(0.3, 0.09, 8, 18), matRubber, x, 0.3, 0, m); }); addCol(-27, -2.5, 1.8, 1.2); }
+const fireGroup = new THREE.Group(); fireGroup.position.set(-29, 0, -4.2); scene.add(fireGroup);
+const fireSprites = [], smokeSprites = [];
+for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFire, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.userData = { o: Math.random() * 10 }; fireGroup.add(s); fireSprites.push(s); }
+for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texSmoke, depthWrite: false, transparent: true, opacity: 0.5 })); s.userData = { o: Math.random() * 10 }; fireGroup.add(s); smokeSprites.push(s); }
+const fireLight = new THREE.PointLight(0xff7a2a, 30, 16, 1.6); fireLight.position.set(0, 1.2, 0); fireGroup.add(fireLight);
+mesh(new THREE.BoxGeometry(1.2, 0.5, 0.9), M(0x2a2622, 1), 0, 0.25, 0, fireGroup);
+addCol(-29, -4.2, 1.4, 1.2);
+const foam = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Array(80 * 3).fill(0), 3)), new THREE.PointsMaterial({ map: texFoam, size: 0.35, transparent: true, depthWrite: false, opacity: 0.85 }));
+foam.visible = false; scene.add(foam); const foamData = Array.from({ length: 80 }, () => ({ t: Math.random(), sp: rnd(0.8, 1.2), off: new THREE.Vector3(rnd(-.15, .15), rnd(-.15, .15), rnd(-.15, .15)) }));
+// rack de extintor
+mesh(new THREE.BoxGeometry(0.8, 1.6, 0.25), M(0xb3261e, 0.6), -34, 0.8, 11.6); addCol(-34, 11.6, 0.8, 0.3);
+signBoard('EXTINTOR', -34, 2.0, 11.45, Math.PI, 1.6, '#b3261e');
+
+// bus accidentado (hemorragia)
+{ const b = new THREE.Group(); b.position.set(32, 0, -3); b.rotation.set(0, 0.25, 0.12); scene.add(b);
+ mesh(new THREE.BoxGeometry(11, 2.8, 2.5), M(0xe0b31a, 0.45, 0.2), 0, 1.75, 0, b);
+ mesh(new THREE.BoxGeometry(10.4, 0.9, 2.52), matGlass, 0, 2.35, 0, b);
+ mesh(new THREE.BoxGeometry(11.02, 0.2, 2.52), M(0x2a2a2a, 0.6), 0, 1.25, 0, b);
+ [[-3.5, 1], [-3.5, -1], [3.5, 1], [3.5, -1]].forEach(([x, z]) => { const w = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 18), matRubber, x, 0.5, z * 1.15, b); w.rotation.x = Math.PI / 2; });
+ addCol(32, -3, 11.5, 4.5, 0.25);
+ for (let i = 0; i < 40; i++) { const s = mesh(new THREE.BoxGeometry(rnd(.05, .2), .02, rnd(.05, .2)), matGlass, 32 + rnd(-5, 5), 0.06, 1 + rnd(0, 4), scene, false); s.rotation.y = rnd(0, 3); }
+}
+// choque intersección (RCP)
+car(0x7a1f24, 3.5, -4.5, 0.9, { crushed: true, lights: true });
+car(0x2c3e50, 7.2, -1.2, -0.6, { crushed: true });
+// choque vía norte (aglomeración)
+car(0xdedede, 1.5, -44, 2.4, { roll: Math.PI * 0.95, y: 1.4 });
+car(0x9a3412, -2.8, -40, 0.2, { crushed: true });
+
+// supermercado (saqueo)
+building(56, -24, 18, 12, 7, 3);
+signBoard('SUPERMERCADO EL AHORRO', 56, 6.2, -17.9, 0, 11, '#7a1f1f');
+mesh(new THREE.BoxGeometry(6, 3, 0.1), new THREE.MeshPhysicalMaterial({ color: 0x223040, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.35 }), 52, 1.6, -17.95, scene, false);
+for (let i = 0; i < 50; i++) { const s = mesh(new THREE.BoxGeometry(rnd(.05, .25), .02, rnd(.05, .25)), matGlass, 52 + rnd(-3, 3), 0.2, -16 + rnd(0, 2.5), scene, false); s.rotation.y = rnd(0, 3); }
+const boxes = []; for (let i = 0; i < 8; i++) boxes.push(mesh(new THREE.BoxGeometry(0.45, 0.35, 0.35), M(0xb08a5a, 0.9), 50 + rnd(0, 8), 0.36, -15 + rnd(0, 3)));
+
+// albergue (atragantamiento niño y bebé)
+function tent(x, z, ry, color = 0xe8eef2) {
+ const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+ const roof = mesh(new THREE.CylinderGeometry(0.01, 3.2, 2.4, 4, 1), M(color, 0.8), 0, 2.6, 0, g); roof.rotation.y = Math.PI / 4;
+ mesh(new THREE.BoxGeometry(4.4, 1.4, 0.05), M(color, 0.85), 0, 0.7, -2.2, g);
+ [[-2.15, -2.15], [2.15, -2.15], [-2.15, 2.15], [2.15, 2.15]].forEach(([a, b]) => mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 6), M(0x888888, 0.4, 0.7), a, 0.75, b, g));
+ addCol(x, z - 2.2, 4.4, 0.4, ry);
+ return g;
+}
+tent(24, 28, 0, 0x2f6fb3); tent(33, 28, 0); tent(42, 28, 0, 0x2f6fb3); tent(24, 40, Math.PI); tent(36, 40, Math.PI, 0x2f6fb3);
+signBoard('ALBERGUE TEMPORAL', 33, 3.4, 22.5, 0, 7, '#2f6fb3');
+{ const t = mesh(new THREE.BoxGeometry(3, 0.08, 1), M(0x7a5a3a, 0.8), 30, 0.8, 34); mesh(new THREE.BoxGeometry(0.1, 0.8, 0.1), matTrunk, 28.6, 0.4, 34); mesh(new THREE.BoxGeometry(0.1, 0.8, 0.1), matTrunk, 31.4, 0.4, 34); addCol(30, 34, 3, 1); }
+
+// SALA DE EVALUACIÓN (quiz)
+const QR = { x: -36, z: 34, w: 22, d: 14 };
+{ const wallM = M(0xd8d2c4, 0.85), h = 4.2;
+ mesh(new THREE.BoxGeometry(QR.w, h, 0.4), wallM, QR.x, h / 2, QR.z + QR.d / 2); addCol(QR.x, QR.z + QR.d / 2, QR.w, 0.4);
+ mesh(new THREE.BoxGeometry(0.4, h, QR.d), wallM, QR.x - QR.w / 2, h / 2, QR.z); addCol(QR.x - QR.w / 2, QR.z, 0.4, QR.d);
+ mesh(new THREE.BoxGeometry(0.4, h, QR.d), wallM, QR.x + QR.w / 2, h / 2, QR.z); addCol(QR.x + QR.w / 2, QR.z, 0.4, QR.d);
+ const sw = (QR.w - 4) / 2;
+ mesh(new THREE.BoxGeometry(sw, h, 0.4), wallM, QR.x - QR.w / 2 + sw / 2, h / 2, QR.z - QR.d / 2); addCol(QR.x - QR.w / 2 + sw / 2, QR.z - QR.d / 2, sw, 0.4);
+ mesh(new THREE.BoxGeometry(sw, h, 0.4), wallM, QR.x + QR.w / 2 - sw / 2, h / 2, QR.z - QR.d / 2); addCol(QR.x + QR.w / 2 - sw / 2, QR.z - QR.d / 2, sw, 0.4);
+ mesh(new THREE.BoxGeometry(4, 1, 0.4), wallM, QR.x, h - 0.5, QR.z - QR.d / 2);
+ const roof = mesh(new THREE.BoxGeometry(QR.w + 0.8, 0.3, QR.d + 0.8), M(0x40464c, 0.8), QR.x, h + 0.15, QR.z);
+ const fl = mesh(new THREE.PlaneGeometry(QR.w, QR.d), M(0x8a6a48, 0.6), QR.x, 0.2, QR.z, scene, false); fl.rotation.x = -Math.PI / 2;
+ const il = new THREE.PointLight(0xfff0d8, 25, 22, 1.5); il.position.set(QR.x, 3.6, QR.z); scene.add(il);
+ signBoard('SALA DE EVALUACIÓN · QUIZ PAP', QR.x, h + 1.0, QR.z - QR.d / 2 - 0.3, 0, 10, '#0f2a44');
+}
+// PUESTO DOCENTE
+const TP = { x: 16, z: 26 };
+{ const g = tent(TP.x, TP.z + 1, 0, 0x0f2a44); signBoard('PUESTO DOCENTE · UPS', TP.x, 3.2, TP.z - 1.4, 0, 5, '#0f2a44');
+ const t = mesh(new THREE.BoxGeometry(2, 0.08, 0.9), M(0xdddddd, 0.5), TP.x, 0.78, TP.z + 0.4); addCol(TP.x, TP.z + 0.4, 2, 0.9); }
+
+/* =========================================================
+   LLUVIA
+   ========================================================= */
+let RAIN_N = 2500;
+let rain = null;
+function buildRain(n) {
+ if (rain) { scene.remove(rain); rain.geometry.dispose(); }
+ RAIN_N = n; const pos = new Float32Array(n * 6);
+ for (let i = 0; i < n; i++) { const x = rnd(-40, 40), y = rnd(0, 30), z = rnd(-40, 40); pos.set([x, y, z, x + 0.05, y - 0.55, z], i * 6); }
+ const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+ rain = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xaab8c6, transparent: true, opacity: 0.35 }));
+ rain.frustumCulled = false; scene.add(rain);
+}
+
+/* =========================================================
+   CONTENIDO: ESTACIONES (primeros auxilios + PAP)
+   ========================================================= */
+// Tipos de paso: choice, order, zone, rhythm, hold, taps, info, video
+const SVG_TORSO = `<svg viewBox="0 0 300 320"><ellipse cx="150" cy="40" rx="34" ry="38" fill="#e3b796"/><rect x="138" y="72" width="24" height="22" fill="#e3b796"/><path d="M70 100 Q150 80 230 100 L240 300 L60 300 Z" fill="#cfd8dc" stroke="#90a4ae"/><line x1="150" y1="100" x2="150" y2="215" stroke="#90a4ae" stroke-width="3"/><circle cx="118" cy="160" r="5" fill="#b0bec5"/><circle cx="182" cy="160" r="5" fill="#b0bec5"/></svg>`;
+const SVG_LEG = `<svg viewBox="0 0 300 340"><path d="M110 10 L190 10 L185 160 L178 175 L172 320 L128 320 L122 175 L115 160 Z" fill="#e3b796" stroke="#b28b6e"/><ellipse cx="150" cy="168" rx="26" ry="14" fill="#d7a983"/><rect x="132" y="100" width="36" height="10" rx="4" fill="#b71c1c"/><text x="205" y="110" font-size="13" fill="#b71c1c">herida</text><text x="205" y="172" font-size="13" fill="#555">rodilla</text></svg>`;
+
+const STATIONS = [
+ { id: 'rcp', name: 'Choque en la intersección', icon: '🫀', tag: 'RCP · Discapacidad auditiva', pos: [6, 1.5], col: 0xe74c3c,
+  ctx: 'Un auto se impactó por la caída de un semáforo durante el sismo. <b>Don Luis (52)</b>, el conductor, está en el suelo y no se mueve. Su esposa <b>Marta (49)</b> es <b>sorda</b>: lee los labios y usa lengua de señas.',
+  phases: [{ t: 'protocol', k: 'a' }, { t: 'pap' }],
+  steps: { a: [
+   { type: 'choice', q: 'Llegas al choque. ¿Qué haces primero?', o: [
+    ['Reviso tráfico, combustible y cables antes de acercarme', 1, 'Correcto. Si tú te lesionas, habrá dos víctimas: escena segura primero.'],
+    ['Me acerco a Don Luis y le tomo el pulso en la muñeca', 0, 'Antes de tocar a la víctima debes comprobar que la escena sea segura.'],
+    ['Pido a Marta que lo sostenga mientras llamo al 911', 0, 'Delegar en una familiar en crisis y sin revisar la escena es un riesgo.'],
+    ['Lo saco del auto hacia la vereda para trabajar seguro', 0, 'Moverlo sin peligro inminente puede agravar una lesión de columna.']] },
+   { type: 'order', q: 'Ordena la valoración inicial. Ojo: hay pasos que NO corresponden (no los toques).', items: ['Toco sus hombros y pregunto fuerte: «¿Me escucha?»', 'Observo si respira normalmente (máximo 10 segundos)', 'Llamo al 911 en altavoz y pido un DEA', 'Empiezo compresiones torácicas'],
+    trap: [['Busco el pulso carotídeo durante 30 segundos', 'Un rescatista lego no debe perder tiempo buscando pulso: si no respira normalmente, inicia RCP.'], ['Le doy dos palmadas en la cara para despertarlo', 'No se golpea a la víctima: estímulo en los hombros y voz fuerte.']] },
+   { type: 'zone', q: '¿Dónde colocas el talón de la mano para las compresiones?', svg: SVG_TORSO, zones: [{ shape: 'rect', a: [125, 150, 50, 60], ok: 1, fb: 'Centro del pecho, mitad inferior del esternón.' }, { shape: 'rect', a: [150, 225, 70, 60], ok: 0, fb: 'Eso es el abdomen: no es efectivo y puede causar lesiones.' }, { shape: 'rect', a: [185, 120, 45, 50], ok: 0, fb: 'No se comprime «sobre el corazón» a un lado: va en el centro.' }, { shape: 'rect', a: [118, 70, 64, 35], ok: 0, fb: 'Demasiado arriba.' }] },
+   { type: 'choice', q: '¿Cómo deben ser las compresiones en un adulto?', o: [
+    ['5–6 cm, 100–120/min, dejando que el pecho suba por completo', 1, 'Exacto: fuerte, rápido y con reexpansión completa.'],
+    ['3–4 cm, 80–100/min, para no fracturar costillas en un adulto', 0, 'Demasiado superficial y lento: no llega sangre al cerebro. Las fracturas son un riesgo aceptable.'],
+    ['6–8 cm, 130–150/min, para compensar el tiempo perdido', 0, 'Por encima de 120/min el corazón no alcanza a llenarse; más de 6 cm daña.'],
+    ['5–6 cm, 100–120/min, apoyado sobre el pecho entre compresión y compresión', 0, 'Si te apoyas, el pecho no se reexpande y el corazón no se llena.']] },
+   { type: 'rhythm', label: '30 compresiones', n: 30 },
+   { type: 'choice', q: 'Si no estás entrenado o no puedes dar ventilaciones, ¿qué haces?', o: [
+    ['Sigo con compresiones continuas, sin pausas, hasta que llegue ayuda', 1, 'Correcto. La RCP solo con manos salva vidas.'],
+    ['Alterno 15 compresiones con 15 segundos de pausa para valorar si reacciona', 0, 'Las pausas hacen caer la presión de perfusión; no se detiene a valorar.'],
+    ['Me detengo hasta que llegue alguien que sepa dar respiraciones', 0, 'Cada minuto sin RCP baja la supervivencia cerca de un 10 %.'],
+    ['Lo coloco de lado en posición de seguridad hasta que llegue la ambulancia', 0, 'La posición lateral es para quien SÍ respira; sin respiración normal: RCP.']] },
+   { type: 'rhythm', label: 'Segundo ciclo: 30 compresiones', n: 30 },
+   { type: 'info', text: 'Llega un DEA: lo enciendes y sigues sus instrucciones de voz. Tras la descarga y 2 minutos de RCP, los paramédicos toman el relevo. <b>Don Luis recupera el pulso.</b>' }
+  ] },
+  pap: { who: 'Marta, 49 años, persona sorda', pop: 'Discapacidad (auditiva)', steps: [
+   { type: 'choice', pap: 'OBSERVAR', q: 'Marta mira desesperada y no responde cuando le hablas desde atrás. ¿Qué haces?', o: [
+    ['Me ubico frente a ella, con buena luz, y reviso si está herida', 1, 'Observar y ajustar la comunicación a su discapacidad.'],
+    ['Le toco el hombro por detrás con suavidad y le hablo despacio al oído', 0, 'Si es sorda no te oirá, y tocarla por detrás puede sobresaltarla.'],
+    ['Pido a un vecino que la retire de la escena mientras se atiende a su esposo', 0, 'Separarla sin comunicarte con ella la deja sin información ni control.'],
+    ['Espero a que se calme sola antes de intentar comunicarme con ella', 0, 'Observar implica acercarse activamente, no esperar.']] },
+   { type: 'choice', pap: 'ESCUCHAR', q: '¿Cómo te comunicas con Marta?', o: [
+    ['Le pregunto, por escrito o con gestos, cómo prefiere comunicarse', 1, '«Pregunta antes de asumir»: escritura, señas o lectura labial, según ella.'],
+    ['Le hablo exagerando mucho la boca y despacio para que lea mis labios', 0, 'Exagerar deforma la lectura labial; habla natural, claro y de frente.'],
+    ['Le explico todo a su vecino, que conoce algo de lengua de señas', 0, 'Puedes usar apoyo, pero la protagonista es ella: no hables por encima de ella.'],
+    ['Le escribo un resumen técnico completo de lo que hicimos con su esposo', 0, 'En crisis se necesita información breve, simple y concreta.']] },
+   { type: 'choice', pap: 'CONECTAR', q: 'Se llevan a Don Luis en la ambulancia. ¿Qué haces con Marta?', o: [
+    ['Le escribo a qué hospital lo llevan y la conecto con su familia', 1, 'Conectar con su red y con información accesible.'],
+    ['La subo a la ambulancia aunque no haya espacio, para que no se separen', 0, 'No decides por el equipo médico; conecta con información y su red.'],
+    ['Le doy el número del 911 para que ella pregunte después por su esposo', 0, 'Una persona sorda puede no poder usar una línea de voz: necesita una vía accesible.'],
+    ['Le recomiendo descansar en casa y volver cuando tenga más noticias', 0, 'Enviarla sola la aísla en plena crisis.']] },
+   { type: 'video', q: 'Graba cómo le explicarías a Marta (persona sorda) lo que pasó con su esposo y qué viene ahora. Recuerda: de frente, claro, con apoyo visual o escrito.' }
+  ] } },
+
+ { id: 'fuego', name: 'Moto caída e incendio', icon: '🔥', tag: 'Rescate + extintor · Adolescente', pos: [-26, 1], col: 0xe67e22,
+  ctx: 'El pavimento se partió y una moto cayó. Hay basura y combustible ardiendo junto a <b>Kevin (16)</b>, que está aturdido en el suelo a centímetros del fuego.',
+  phases: [{ t: 'drag', obj: 'kevin', zone: [-20, 12, 3], msg: '¡Kevin está junto al fuego! Agárralo (F) y arrástralo a la zona segura verde.' }, { t: 'fire', msg: 'Toma el extintor rojo de la pared (F), acércate al fuego y mantén E apuntando a la base.' }, { t: 'protocol', k: 'a' }, { t: 'pap' }],
+  steps: { a: [
+   { type: 'choice', q: 'Arrastraste a Kevin. ¿Cuándo está justificado mover a un herido de tránsito?', o: [
+    ['Solo ante un peligro inmediato, moviéndolo en bloque', 1, 'Correcto: fuera de un peligro inmediato, no se mueve al herido.'],
+    ['Cuando lleva más de 10 minutos en el suelo y empieza a enfriarse', 0, 'El frío se combate abrigándolo en el lugar, no moviéndolo.'],
+    ['Cuando él mismo dice que puede caminar y no siente dolor', 0, 'La adrenalina enmascara el dolor: puede tener una lesión de columna.'],
+    ['Nunca, aunque haya fuego: siempre se espera a los bomberos', 0, 'Si hay peligro inmediato para la vida, se mueve con cuidado.']] },
+   { type: 'order', q: 'Ordena la técnica P.A.S.S. del extintor. Hay pasos falsos.', items: ['Tirar del pasador de seguridad', 'Apuntar la boquilla a la base del fuego', 'Apretar la palanca', 'Barrer de lado a lado'],
+    trap: [['Agitar el extintor 30 segundos antes de usarlo', 'No es parte de la técnica y pierdes tiempo.'], ['Apuntar a la parte alta de las llamas', 'Se apunta a la base, donde está el combustible.']] },
+   { type: 'choice', q: '¿Dónde te ubicas al usar el extintor?', o: [
+    ['A unos 2–3 m, con una salida libre a mi espalda', 1, 'Correcto: un extintor portátil es solo para fuegos pequeños, y siempre con vía de escape.'],
+    ['A favor del viento, a 1 m, para que el polvo llegue con más fuerza', 0, 'A 1 m te quemas; además el viento debe ir de tu espalda hacia el fuego, no rodearlo.'],
+    ['Rodeando el fuego para atacarlo desde el lado donde hay menos humo', 0, 'Rodearlo puede dejarte sin salida.'],
+    ['Lo más lejos posible, a 8–10 m, para no correr ningún riesgo', 0, 'A esa distancia el agente extintor no alcanza el fuego.']] },
+   { type: 'choice', q: 'Kevin habla y dice que le duele el cuello. ¿Qué haces?', o: [
+    ['Sostengo su cabeza alineada sin moverla y aviso al 911', 1, 'Correcto: estabilización manual hasta que llegue el personal.'],
+    ['Le pido que mueva despacio la cabeza a los lados para ver si hay fractura', 0, 'Mover el cuello puede convertir una lesión en una parálisis.'],
+    ['Le pongo un abrigo enrollado bajo la cabeza para que esté cómodo', 0, 'Una almohada flexiona el cuello: mantén la alineación neutra.'],
+    ['Lo siento contra el poste para que respire mejor mientras esperamos', 0, 'Mantén la posición en que está y la alineación.']] }
+  ] },
+  pap: { who: 'Kevin, 16 años', pop: 'Adolescencia', steps: [
+   { type: 'choice', pap: 'OBSERVAR', q: 'Kevin está irritable, te empuja y quiere volver a buscar a su primo entre el humo.', o: [
+    ['Lo mantengo en un lugar seguro y le digo la verdad sobre su primo', 1, 'Irritabilidad y conductas de riesgo son esperables: protege e informa con la verdad.'],
+    ['Interpreto la agresividad como signo de trastorno y pido que lo seden', 0, 'Es una reacción esperable al estrés, no un trastorno.'],
+    ['Le doy permiso de ir acompañado por otro voluntario para que se calme', 0, 'Exponerlo al humo es ceder a una conducta de riesgo.'],
+    ['Le explico con calma las estadísticas de muertes por inhalación de humo', 0, 'Asustarlo con datos no lo regula; necesita contención e información sobre su primo.']] },
+   { type: 'choice', pap: 'ESCUCHAR', q: '¿Cómo le hablas?', o: [
+    ['Con respeto y sin sermones; le pregunto qué necesita ahora', 1, 'Trátalo con respeto y dale voz.'],
+    ['Le pido que respire profundo y no hable hasta que se haya calmado del todo', 0, 'Silenciarlo no es escuchar; acompaña mientras se calma.'],
+    ['Le explico que su enojo es exagerado porque él no resultó grave', 0, 'Comparar e invalidar aumenta la resistencia.'],
+    ['Le cuento una experiencia mía parecida para que sepa que lo entiendo', 0, 'Centrarte en tu historia desplaza su relato; escucha la suya.']] },
+   { type: 'choice', pap: 'CONECTAR', q: '¿Qué haces para conectarlo?', o: [
+    ['Contacto a un adulto de su familia y le doy una tarea segura', 1, 'Una tarea segura canaliza su necesidad de ayudar sin riesgo.'],
+    ['Le encargo dirigir el tránsito para que se sienta útil y responsable', 0, 'Es un rol adulto y peligroso.'],
+    ['Lo dejo con sus amigos de su edad, que lo entienden mejor que un adulto', 0, 'Los pares ayudan, pero debe quedar con un adulto responsable.'],
+    ['Le doy mi número personal para que me escriba cuando quiera hablar', 0, 'Conéctalo con su red y con servicios, no con una relación personal contigo.']] },
+   { type: 'video', q: 'Graba cómo le hablarías a Kevin (16 años) que quiere regresar hacia el fuego a buscar a su primo.' }
+  ] } },
+
+ { id: 'hemo', name: 'Bus volcado', icon: '🩸', tag: 'Hemorragia · Adulto mayor', pos: [31, 6], col: 0xc0392b,
+  ctx: 'Un bus se volcó por el deslizamiento. <b>Doña Rosa (74)</b> tiene un corte profundo en el muslo por los vidrios. Perdió sus lentes y toma un <b>anticoagulante</b>.',
+  phases: [{ t: 'protocol', k: 'a' }, { t: 'pap' }],
+  steps: { a: [
+   { type: 'choice', q: 'Antes de tocar la herida…', o: [
+    ['Me pongo guantes o una barrera plástica y me presento', 1, 'Protegerte de la sangre también es seguridad de la escena.'],
+    ['Lavo la herida con abundante agua para ver bien la profundidad', 0, 'Retrasa el control del sangrado; primero presión.'],
+    ['Retiro los vidrios incrustados para que no sigan cortando', 0, 'Un objeto incrustado puede estar taponando el vaso: no se retira.'],
+    ['Le pregunto primero el nombre de su anticoagulante y la dosis', 0, 'Es un dato importante, pero después de controlar la hemorragia.']] },
+   { type: 'hold', label: 'Presión directa firme con gasa o tela limpia', secs: 7 },
+   { type: 'choice', q: 'La gasa se empapa de sangre. ¿Qué haces?', o: [
+    ['Agrego gasas encima, sin retirar la primera, y presiono más', 1, 'Retirarla arranca el coágulo que se está formando.'],
+    ['La cambio por una gasa limpia y seca para evitar una infección', 0, 'Al retirarla rompes el coágulo.'],
+    ['Aflojo un momento la presión para que la sangre circule por la pierna', 0, 'La presión debe ser continua.'],
+    ['Aplico hielo directo sobre la herida para cerrar los vasos', 0, 'El hielo no controla una hemorragia importante.']] },
+   { type: 'choice', q: 'La sangre sigue saliendo a chorros y no se detiene con presión.', o: [
+    ['Torniquete en el muslo, 5–7 cm por encima de la herida', 1, 'Hemorragia que amenaza la vida en una extremidad = torniquete.'],
+    ['Elevo la pierna sobre el nivel del corazón y mantengo la presión 10 min más', 0, 'Elevar no controla una hemorragia arterial; no pierdas tiempo.'],
+    ['Presiono la arteria en la ingle con el puño y espero a la ambulancia', 0, 'Los puntos de presión no son fiables; el torniquete sí.'],
+    ['Torniquete en el muslo, justo sobre la rodilla, para que quede firme', 0, 'Sobre una articulación el torniquete no comprime bien la arteria.']] },
+   { type: 'zone', q: 'Toca dónde colocas el torniquete:', svg: SVG_LEG, zones: [{ shape: 'rect', a: [112, 55, 76, 30], ok: 1, fb: '5–7 cm por encima de la herida, nunca sobre una articulación.' }, { shape: 'rect', a: [120, 155, 60, 28], ok: 0, fb: 'Sobre la rodilla no comprime bien la arteria.' }, { shape: 'rect', a: [125, 115, 52, 35], ok: 0, fb: 'Debajo de la herida no detiene el flujo que llega.' }, { shape: 'rect', a: [128, 270, 44, 45], ok: 0, fb: 'Demasiado lejos de la herida.' }] },
+   { type: 'choice', q: 'Torniquete colocado. ¿Qué sigue?', o: [
+    ['Anoto la hora, no lo aflojo e informo que toma anticoagulante', 1, 'La hora y el anticoagulante son datos vitales para el equipo médico.'],
+    ['Lo aflojo 1 minuto cada 15 minutos para que no se dañe la pierna', 0, 'Una vez puesto, solo lo retira personal de salud.'],
+    ['Lo cubro con una manta para que Doña Rosa no se impresione al verlo', 0, 'Debe quedar visible para el equipo médico.'],
+    ['Le doy paracetamol o una aspirina para el dolor mientras espera', 0, 'Nada por boca, y la aspirina aumenta el sangrado.']] }
+  ] },
+  pap: { who: 'Doña Rosa, 74 años', pop: 'Adulto mayor', steps: [
+   { type: 'choice', pap: 'OBSERVAR', q: 'Ya controlaste el sangrado. ¿Cómo empiezas el apoyo a Doña Rosa?', o: [
+    ['Le pregunto cómo prefiere que le ayude y qué necesita', 1, 'Preguntar antes de asumir: muchas personas mayores tienen recursos propios.'],
+    ['Asumo que está confundida por la edad y decido por ella lo más seguro', 0, 'La edad no implica incapacidad: pregunta.'],
+    ['Busco a un familiar para que sea él quien tome las decisiones sobre ella', 0, 'Conectar con la familia es útil, pero ella decide.'],
+    ['Le aplico una escala de deterioro cognitivo antes de seguir', 0, 'No es el momento ni el objetivo de los PAP.']] },
+   { type: 'choice', pap: 'ESCUCHAR', q: 'Rosa repite que perdió sus lentes y que no sabe dónde está.', o: [
+    ['Me agacho a su altura y le explico, pausado, dónde está y qué pasará', 1, 'Información clara y compañía.'],
+    ['Le digo que no se preocupe por los lentes, que eso es lo de menos', 0, 'Minimiza una necesidad real: sin lentes pierde orientación y autonomía.'],
+    ['Le hablo muy alto y despacio porque las personas mayores oyen poco', 0, 'No asumas que no oye: pregunta y ajusta.'],
+    ['Le pido que se concentre y recuerde lo que pasó en el bus', 0, 'No se fuerza el relato de lo vivido.']] },
+   { type: 'choice', pap: 'CONECTAR', q: '¿Qué haces para conectarla?', o: [
+    ['Aviso del anticoagulante y la conecto con su familia', 1, 'Preguntar + ajustar + no aislar.'],
+    ['La llevo al albergue general para que esté con más personas', 0, 'Puede no ser accesible ni tener su medicación.'],
+    ['Le consigo unos lentes cualquiera del albergue para que pueda ver', 0, 'Bienintencionado, pero no resuelve lo urgente: salud y red.'],
+    ['Le prometo que mañana la visito para ver cómo sigue', 0, 'No prometas lo que no controlas; conéctala con su red estable.']] },
+   { type: 'video', q: 'Graba cómo le explicarías a Doña Rosa (74 años, sin sus lentes) qué le pasó y qué viene ahora.' }
+  ] } },
+
+ { id: 'nino', name: 'Albergue: niño atragantado', icon: '🧒', tag: 'Atragantamiento · Niñez 6–11', pos: [29, 31.5], col: 0xf39c12,
+  ctx: 'En el albergue, <b>Mateo (8)</b> comía rápido después del sismo. Se lleva las manos al cuello, no puede hablar ni toser. Lo cuida su abuela <b>Carmen (70)</b>.',
+  phases: [{ t: 'protocol', k: 'a' }, { t: 'pap' }],
+  steps: { a: [
+   { type: 'choice', q: 'Mateo no puede hablar, ni toser ni respirar. ¿Qué significa?', o: [
+    ['Obstrucción grave: actúo ya y pido que alguien llame al 911', 1, 'Correcto: es una emergencia vital.'],
+    ['Obstrucción leve: le doy agua a sorbos para que el bocado baje', 0, 'Si no puede hablar ni toser es grave, y el agua puede empeorarla.'],
+    ['Crisis de ansiedad por el sismo: lo ayudo a respirar en una bolsa', 0, 'Las manos al cuello sin poder hablar indican atragantamiento.'],
+    ['Obstrucción grave: espero 1 minuto a ver si tose solo', 0, 'Sin aire, el daño cerebral empieza en minutos.']] },
+   { type: 'choice', q: 'Si Mateo estuviera tosiendo con fuerza, ¿qué harías?', o: [
+    ['Lo animo a seguir tosiendo y lo vigilo de cerca', 1, 'La tos eficaz es el mejor mecanismo para expulsar el objeto.'],
+    ['Le doy 5 golpes en la espalda para ayudar a la tos', 0, 'Si tose fuerte, no intervengas: puedes movilizar el objeto.'],
+    ['Le levanto los brazos sobre la cabeza para abrir la vía aérea', 0, 'Es un mito: no ayuda.'],
+    ['Le reviso la boca con los dedos para sacar lo que se vea', 0, 'Nunca hagas barridos a ciegas.']] },
+   { type: 'choice', q: '¿Cómo te colocas?', o: [
+    ['Arrodillado detrás, inclinando su tronco hacia adelante', 1, 'A su altura y con el tronco inclinado para que el objeto salga.'],
+    ['De pie detrás de él, con su espalda recta y la cabeza hacia atrás', 0, 'La cabeza hacia atrás dificulta que el objeto salga.'],
+    ['Lo acuesto boca abajo sobre mis piernas como a un bebé', 0, 'A los 8 años es demasiado grande para esa técnica.'],
+    ['Frente a él, para ver su cara mientras hago las maniobras', 0, 'Así no puedes aplicar la técnica.']] },
+   { type: 'taps', label: '5 golpes firmes en la espalda, entre los omóplatos, con el talón de la mano', n: 5 },
+   { type: 'taps', label: '5 compresiones abdominales: puño sobre el ombligo, debajo del esternón, hacia adentro y arriba', n: 5 },
+   { type: 'info', text: '¡Sale el trozo de comida! Mateo tose, respira y rompe a llorar.' },
+   { type: 'choice', q: 'Y si Mateo hubiera perdido el conocimiento, ¿qué harías?', o: [
+    ['Lo bajo con cuidado al suelo, llamo al 911 e inicio RCP', 1, 'Correcto. Y tras compresiones abdominales siempre debe revisarlo personal de salud.'],
+    ['Sigo con las compresiones abdominales, ahora con él sentado en una silla', 0, 'Inconsciente: al suelo y RCP.'],
+    ['Lo coloco de lado en posición de seguridad y espero a la ambulancia', 0, 'Sin respiración, la posición lateral no basta: RCP.'],
+    ['Le doy 2 ventilaciones y espero a ver si reacciona antes de seguir', 0, 'Llama, y RCP completa sin esperar.']] }
+  ] },
+  pap: { who: 'Mateo, 8 años, y su abuela Carmen', pop: 'Niñez (6–11 años)', steps: [
+   { type: 'choice', pap: 'OBSERVAR', q: 'Mateo llora y pregunta una y otra vez si va a volver a temblar.', o: [
+    ['Es una reacción esperable a su edad; me quedo con él y su abuela', 1, 'Entre 6 y 11 años son esperables los miedos y las preguntas repetidas.'],
+    ['Las preguntas repetitivas indican un trauma grave que hay que derivar hoy', 0, 'Es esperable; se deriva si dura semanas o impide comer, dormir o estudiar.'],
+    ['Lo llevo a jugar con otros niños lejos de su abuela para distraerlo', 0, 'No separes al niño de su cuidadora.'],
+    ['Le explico que ya es grande y que debe ser fuerte por su abuela', 0, 'Le carga un rol adulto e invalida su miedo.']] },
+   { type: 'choice', pap: 'ESCUCHAR', q: '¿Qué le dices?', o: [
+    ['«Puede haber réplicas, pero aquí estás seguro y te cuidamos»', 1, 'A su altura, palabras simples y verdad según su edad.'],
+    ['«Tranquilo, te prometo que ya no va a temblar nunca más, ¿sí?»', 0, 'No prometas lo que no puedes cumplir.'],
+    ['«Los sismos pasan porque las placas tectónicas chocan bajo la tierra»', 0, 'Información técnica no responde a su miedo.'],
+    ['«Mejor no hablemos de eso para que no te pongas más triste»', 0, 'Evitar el tema no lo calma.']] },
+   { type: 'choice', pap: 'CONECTAR', q: '¿Cómo cierras la intervención?', o: [
+    ['Rutina y juego con su abuela, y le explico a ella cuándo derivar', 1, 'Mantén al cuidador, rutina y juego, y explica cuándo derivar (semanas, o si no come, duerme o estudia).'],
+    ['Le presto una tablet con juegos para que se distraiga solo un buen rato', 0, 'Necesita compañía y rutina, no aislamiento.'],
+    ['Le pido a la abuela que no le permita jugar a los temblores', 0, 'El juego que repite lo vivido es esperable y le ayuda a procesar.'],
+    ['Lo inscribo en terapia psicológica individual desde mañana', 0, 'No es necesario de entrada; se deriva según los criterios.']] },
+   { type: 'video', q: 'Graba cómo le hablarías a Mateo (8 años), agachado a su altura, sobre lo que pasó.' }
+  ] } },
+
+ { id: 'bebe', name: 'Albergue: bebé atragantado', icon: '👶', tag: 'Atragantamiento lactante · Migrante', pos: [38, 31.5], col: 0xf1c40f,
+  ctx: '<b>Nadège</b>, madre migrante haitiana que habla créole y muy poco español, grita con su bebé <b>Jean (8 meses)</b> en brazos: no llora, no tose y se está poniendo morado.',
+  phases: [{ t: 'protocol', k: 'a' }, { t: 'pap' }],
+  steps: { a: [
+   { type: 'choice', q: 'Jean no llora, no tose y se pone morado. ¿Qué haces?', o: [
+    ['Es una obstrucción grave: actúo ya y pido que llamen al 911', 1, 'Correcto: cada segundo cuenta.'],
+    ['Lo pongo boca abajo y lo sacudo suavemente para que salga el objeto', 0, 'Sacudir a un bebé es peligroso.'],
+    ['Intento sacar el objeto con el dedo meñique en gancho', 0, 'A ciegas puedes empujarlo más adentro.'],
+    ['Le soplo fuerte en la cara para provocarle un reflejo de llanto', 0, 'No libera la vía aérea.']] },
+   { type: 'choice', q: '¿Cómo colocas al bebé para los golpes en la espalda?', o: [
+    ['Boca abajo sobre mi antebrazo, con la cabeza más baja que el cuerpo', 1, 'Sujetando la mandíbula y apoyado en tu muslo; la gravedad ayuda.'],
+    ['Boca abajo en mi antebrazo, cabeza más alta que el cuerpo', 0, 'La cabeza debe quedar más baja.'],
+    ['Sentado en mis piernas, ligeramente inclinado hacia adelante', 0, 'Esa es la postura de un niño mayor, no de un lactante.'],
+    ['Colgando de los tobillos para que la gravedad haga el trabajo', 0, 'Es peligroso y no se recomienda.']] },
+   { type: 'taps', label: '5 golpes firmes entre los omóplatos con el talón de la mano', n: 5 },
+   { type: 'choice', q: 'No sale el objeto. ¿Qué haces ahora?', o: [
+    ['5 compresiones en el pecho, bajo la línea de los pezones', 1, 'En lactantes se alternan 5 golpes en la espalda y 5 compresiones en el pecho (boca arriba, cabeza baja).'],
+    ['5 compresiones abdominales suaves, con dos dedos sobre el ombligo', 0, '¡No! En menores de 1 año las compresiones abdominales pueden dañar órganos.'],
+    ['Repito golpes en la espalda sin parar hasta que salga el objeto', 0, 'Se alternan 5 golpes y 5 compresiones en el pecho.'],
+    ['Le doy unas cucharadas de agua para ayudar a que baje', 0, 'Nunca líquidos con obstrucción.']] },
+   { type: 'taps', label: '5 compresiones torácicas en el centro del pecho', n: 5 },
+   { type: 'info', text: 'Sale una tapa pequeña de plástico. <b>Jean llora con fuerza</b>: buena señal. Aun así, debe revisarlo un médico.' }
+  ] },
+  pap: { who: 'Nadège, madre migrante', pop: 'Personas migrantes', steps: [
+   { type: 'choice', pap: 'OBSERVAR', q: 'Nadège se aleja cuando ve a la policía y no quiere llevar a Jean al centro de salud.', o: [
+    ['Puede temer a las autoridades; me quedo cerca de ella, con calma', 1, 'Las personas migrantes pueden no conocer los servicios o temer a las autoridades.'],
+    ['Interpreto su rechazo como negligencia y aviso a protección de menores', 0, 'Es miedo, no negligencia: primero comprende y ofrece ayuda.'],
+    ['Le pido a la policía que la acompañe al centro de salud para protegerla', 0, 'Eso aumenta su miedo y rompe la confianza.'],
+    ['Le explico que en Ecuador es obligatorio llevar al bebé al médico', 0, 'Presionar con la ley no responde a su miedo.']] },
+   { type: 'choice', pap: 'ESCUCHAR', q: '¿Cómo te comunicas con ella?', o: [
+    ['Uso frases cortas, gestos y un traductor o intérprete', 1, 'Explica en su idioma si es posible y pregúntale qué necesita.'],
+    ['Le hablo en español despacio y fuerte, que es el idioma del país', 0, 'El volumen no reemplaza al idioma.'],
+    ['Le hablo a la otra mujer migrante que parece entender más español', 0, 'Puedes pedir apoyo, pero dirígete a Nadège.'],
+    ['Le entrego un folleto en español con la dirección del hospital', 0, 'Si no lee español, el folleto no le sirve.']] },
+   { type: 'choice', pap: 'CONECTAR', q: '¿Qué haces para conectarla con ayuda?', o: [
+    ['Le explico dónde atenderán gratis a Jean, sin pedirle documentos', 1, 'Igualdad, confidencialidad y protección (OMS 2012, IASC 2007).'],
+    ['Le pido sus documentos para registrarla y así gestionar la atención', 0, 'La ayuda no depende de la condición migratoria.'],
+    ['Publico su caso en redes para conseguir donaciones para el bebé', 0, 'Viola la confidencialidad y la expone.'],
+    ['La remito a su consulado para que ellos se encarguen de su caso', 0, 'Primero, atención de salud inmediata para Jean.']] },
+   { type: 'video', q: 'Graba cómo le explicarías a Nadège (habla poco español) dónde atenderán a su bebé. Usa frases cortas y gestos.' }
+  ] } },
+
+ { id: 'ahogado', name: 'Auto en el canal crecido', icon: '🌊', tag: 'Ahogamiento · Adolescente', pos: [-51, -24], col: 0x3498db,
+  ctx: 'La crecida arrastró un auto al canal. <b>Andrés (30)</b> está en el agua y se hunde. Su hermana <b>Valeria (15)</b> grita desde el borde.',
+  phases: [{ t: 'carry', obj: 'aro', zone: [-53.2, -23, 2.4], msg: 'No entres al agua. Toma el salvavidas (F) del poste y suéltalo (F) en el borde del canal, frente a Andrés.' }, { t: 'protocol', k: 'a' }, { t: 'pap' }],
+  steps: { a: [
+   { type: 'choice', q: '¿Por qué lanzaste el salvavidas en vez de lanzarte al agua?', o: [
+    ['Con corriente se alcanza o se lanza; nunca se entra sin equipo', 1, 'Muchos rescatistas improvisados se ahogan intentando salvar a otros.'],
+    ['Porque el agua estaba fría y podía darme un calambre al entrar', 0, 'La razón principal es la corriente y la falta de entrenamiento.'],
+    ['Porque solo los bomberos tienen permiso legal para entrar al agua', 0, 'No es un tema legal: es riesgo vital.'],
+    ['Daba igual: entrar nadando también era una opción correcta', 0, 'Entrar sin equipo pone en riesgo tu vida.']] },
+   { type: 'choice', q: 'Andrés está en la orilla, no responde y no respira normalmente.', o: [
+    ['Llamo al 911 y doy primero 5 ventilaciones de rescate', 1, 'En el ahogamiento el problema es la falta de oxígeno: se empieza con 5 ventilaciones y luego RCP.'],
+    ['Lo pongo boca abajo y presiono su espalda para sacarle el agua', 0, 'Pierdes tiempo vital; no intentes «sacar el agua».'],
+    ['Hago compresiones abdominales para expulsar el agua de los pulmones', 0, 'No están indicadas en el ahogamiento.'],
+    ['Empiezo 30 compresiones igual que en un paro cardíaco de un adulto', 0, 'En el ahogamiento se empieza con 5 ventilaciones.']] },
+   { type: 'rhythm', label: '30 compresiones', n: 30 },
+   { type: 'info', text: 'Tras dos ventilaciones y otro ciclo, <b>Andrés tose y vomita agua</b>. Respira.' },
+   { type: 'choice', q: 'Andrés respira pero está confuso y temblando.', o: [
+    ['Lo coloco de lado, lo abrigo y lo vigilo hasta que llegue ayuda', 1, 'De lado para que no aspire el vómito, y abrigado contra la hipotermia.'],
+    ['Boca arriba con las piernas elevadas para mejorar la circulación', 0, 'Si vomita puede aspirar.'],
+    ['Lo ayudo a caminar un poco para que entre en calor más rápido', 0, 'Debe ser valorado: puede empeorar horas después.'],
+    ['Le doy un café caliente con azúcar para recuperar la temperatura', 0, 'Nada por boca a una persona confusa.']] }
+  ] },
+  pap: { who: 'Valeria, 15 años', pop: 'Adolescencia', steps: [
+   { type: 'choice', pap: 'OBSERVAR', q: 'Valeria está en el borde del agua y dice que ella tiene que encargarse de todo y llamar a sus papás, que trabajan lejos.', o: [
+    ['La alejo del borde; asumir un rol de adulto es esperable a su edad', 1, 'Asumir roles adultos es esperable; tu rol es protegerla.'],
+    ['Valoro su madurez y le encargo acompañar sola a su hermano al hospital', 0, 'Le das una carga de adulto.'],
+    ['Le pido que se tranquilice y se siente en el borde a esperar noticias', 0, 'Sigue en riesgo junto al agua.'],
+    ['Le quito el celular para que no llame a sus padres y los asuste', 0, 'Contactar a su familia es parte de conectar.']] },
+   { type: 'choice', pap: 'ESCUCHAR', q: 'Valeria dice: «Es mi culpa, yo le pedí que viniera».', o: [
+    ['La escucho sin juzgar y le digo con verdad cómo está él', 1, 'Escuchar sin juzgar, validar e informar con la verdad.'],
+    ['«No es tu culpa, fue el sismo; deja de pensar en eso, ¿sí?»', 0, 'Es bienintencionado, pero corta su expresión: primero escucha.'],
+    ['«La culpa es normal; con terapia se te va a pasar en unas semanas»', 0, 'Prometes plazos y saltas a la derivación sin escuchar.'],
+    ['«Ahora lo importante es que seas fuerte por tus papás»', 0, 'Le exige un rol adulto.']] },
+   { type: 'choice', pap: 'CONECTAR', q: '¿Cómo cierras?', o: [
+    ['Llamamos juntas a su familia y le explico cuándo pedir ayuda', 1, 'Conectar con su red y dar criterios de derivación (no dormir o no comer en las semanas siguientes).'],
+    ['Le recomiendo que intente olvidar lo que pasó lo antes posible', 0, 'No es posible ni útil.'],
+    ['La dejo sola un rato para que procese lo que vivió con calma', 0, 'Cierra la intervención y asegura la conexión.'],
+    ['Le digo que espere a sus padres en el borde del canal', 0, 'Debe esperar en un lugar seguro y acompañada.']] },
+   { type: 'video', q: 'Graba cómo le hablarías a Valeria (15 años) que siente que todo es su culpa.' }
+  ] } },
+
+ { id: 'perro', name: 'Cable caído y perro electrocutado', icon: '⚡', tag: 'Electricidad · Niñez 0–5', pos: [-24, -31], col: 0x9b59b6,
+  ctx: 'Un poste cayó con el sismo. El cable chispea sobre un charco y <b>Toby</b>, el perro de <b>Sofía (5)</b>, quedó tendido junto a él. Sofía corre hacia el cable. Su mamá <b>Lucía</b> está en shock.',
+  phases: [{ t: 'drag', obj: 'sofia', zone: [-31, -19, 3], msg: '¡Sofía corre hacia el cable! Agárrala (F) y llévala a la zona segura con su mamá.' }, { t: 'protocol', k: 'a' }, { t: 'wait', secs: 15, msg: 'La empresa eléctrica está cortando la energía… Mantén a todos lejos del cable.' }, { t: 'protocol', k: 'b' }, { t: 'pap' }],
+  steps: {
+   a: [{ type: 'choice', q: 'Toby sigue sobre el charco junto al cable que chispea. ¿Qué haces?', o: [
+    ['Alejo a todos a más de 10 m y pido al 911 que corten la luz', 1, 'Con cables caídos de la red, el suelo mojado puede electrocutarte a distancia.'],
+    ['Separo el cable con un palo de madera seca, sin tocar el agua', 0, 'Con cables de la red y lluvia, la madera puede conducir. Nunca te acerques.'],
+    ['Me pongo botas de caucho y retiro al perro sujetándolo del collar', 0, 'Las botas comunes no protegen frente a la alta tensión.'],
+    ['Echo agua al cable para enfriarlo y que deje de chispear', 0, 'El agua conduce la electricidad: es muy peligroso.']] }],
+   b: [
+    { type: 'choice', q: 'La energía está cortada. Toby gime de dolor. ¿Cómo te acercas?', o: [
+     ['Despacio, con voz calmada y protegiendo mi mano de una mordida', 1, 'Incluso un perro manso puede morder por dolor.'],
+     ['Rápido, para que no sufra más: lo cargo en brazos de inmediato', 0, 'Puede morderte por miedo o dolor.'],
+     ['Le pido a Sofía que lo llame, porque a ella la reconoce', 0, 'No expongas a la niña a un animal herido.'],
+     ['Le ofrezco agua o comida para ganarme su confianza', 0, 'Podría ahogarse; no es prioridad.']] },
+    { type: 'choice', q: 'Toby deja de respirar. ¿Qué haces?', o: [
+     ['RCP canina sobre su lado derecho, y luego al veterinario', 1, 'Compresiones en la parte más ancha del tórax, 100–120/min, y traslado al veterinario.'],
+     ['Le cierro el hocico y le soplo por la nariz sin hacer compresiones', 0, 'Si no respira y no hay latido, también necesita compresiones.'],
+     ['Lo coloco boca arriba y presiono el centro del pecho como a una persona', 0, 'En la mayoría de los perros se hace de lado, sobre la parte más ancha del tórax.'],
+     ['Lo dejo: atender a un animal no es tarea de un psicólogo', 0, 'Para Sofía es parte de su familia: ayudar al animal también la ayuda a ella.']] },
+    { type: 'rhythm', label: '30 compresiones (RCP canina)', n: 30 },
+    { type: 'info', text: '<b>Toby vuelve a respirar.</b> Tiene quemaduras en la boca: necesita veterinario urgente.' }
+   ] },
+  pap: { who: 'Sofía, 5 años, y su mamá Lucía', pop: 'Niñez (0–5 años)', steps: [
+   { type: 'choice', pap: 'OBSERVAR', q: 'Sofía se aferra a su mamá, llora y vuelve a chuparse el dedo.', o: [
+    ['Es una reacción esperable a su edad; no la separo de su mamá', 1, 'Aferrarse al cuidador y volver a conductas superadas es esperable entre 0 y 5 años.'],
+    ['Le pido a Lucía que no le permita chuparse el dedo para que no retroceda', 0, 'Es una regresión esperable: no la reprimas ni la avergüences.'],
+    ['La llevo a una carpa de juegos lejos de su mamá para que se distraiga', 0, 'No la separes de quien la cuida.'],
+    ['Lo registro como síntoma de estrés postraumático y la derivo hoy', 0, 'Es esperable; se deriva si dura semanas o afecta su vida diaria.']] },
+   { type: 'choice', pap: 'ESCUCHAR', q: 'Sofía pregunta: «¿Toby se va a morir?».', o: [
+    ['«Toby se lastimó y lo están ayudando. Tú estás a salvo con mamá»', 1, 'Verdad adaptada a su edad, sin mentir ni asustar.'],
+    ['«Toby está perfectamente bien, mañana va a jugar contigo otra vez»', 0, 'No mientas: si empeora, perderá la confianza.'],
+    ['«Toby recibió una descarga eléctrica que le quemó la boca y el corazón»', 0, 'Demasiado detalle para su edad.'],
+    ['«No llores, que asustas a tu mamá; tienes que ser valiente»', 0, 'Invalida su emoción y le carga un rol.']] },
+   { type: 'choice', pap: 'CONECTAR', q: '¿Qué le recomiendas a Lucía?', o: [
+    ['Mantener rutina, juego y cercanía, y saber cuándo buscar ayuda', 1, 'Y buscar ayuda si las reacciones duran semanas o no puede comer o dormir.'],
+    ['Que no vuelva a mencionar al perro para que Sofía olvide lo que vio', 0, 'Evitar el tema no ayuda a procesarlo.'],
+    ['Que duerma sola desde hoy para que no se acostumbre a la regresión', 0, 'Necesita más cercanía, no menos.'],
+    ['Que le compre otro perro pronto si Toby no se recupera', 0, 'Reemplazar no ayuda a elaborar lo vivido.']] },
+   { type: 'video', q: 'Graba cómo le explicarías a Sofía (5 años) lo que le pasó a Toby, agachado a su altura.' }
+  ] } },
+
+ { id: 'saqueo', name: 'Saqueo en el supermercado', icon: '🛒', tag: 'Gestión de conflicto · Comerciante', pos: [56, -14.5], col: 0x95a5a6,
+  ctx: 'Tras el sismo, un grupo rompió la vitrina del <b>Supermercado El Ahorro</b> y se lleva cajas. El dueño, <b>Don Ernesto (60)</b>, está inmóvil en la entrada, temblando.',
+  phases: [{ t: 'protocol', k: 'a' }, { t: 'pap' }],
+  steps: { a: [
+   { type: 'choice', q: 'Ves a varias personas saqueando. ¿Qué haces primero?', o: [
+    ['No me enfrento a nadie y reporto al 911 con ubicación y detalles', 1, 'Enfrentarte puede escalar la violencia; reporta ubicación y detalles.'],
+    ['Organizo a los vecinos para bloquear la puerta y que no salgan', 0, 'Te expones y expones a otros a una agresión.'],
+    ['Grabo los rostros para identificar a los responsables', 0, 'Puede provocar agresiones y expone a personas.'],
+    ['Me interpongo con calma y les pido que devuelvan lo que tomaron', 0, 'Interponerte físicamente es un riesgo innecesario.']] },
+   { type: 'choice', q: 'Un grupo grita: «¡En el albergue no hay agua ni comida!»', o: [
+    ['Reconozco la necesidad e informo dónde se reparte ayuda', 1, 'La información clara reduce el pánico y la conducta desesperada.'],
+    ['Les explico que saquear es delito y que pueden ir presos', 0, 'Amenazar escala el conflicto.'],
+    ['Les digo que tomen solo agua y comida, no otras cosas', 0, 'Legitima el saqueo y pone en riesgo a otros.'],
+    ['Les prometo que en una hora llegará un camión con víveres', 0, 'No prometas lo que no sabes: genera más frustración.']] },
+   { type: 'choice', q: 'Hay una señora mayor y dos niños en medio del tumulto.', o: [
+    ['Los saco a un lugar seguro, lejos de los vidrios y empujones', 1, 'Primero las personas más vulnerables.'],
+    ['Les pido que se queden quietos donde están hasta que todo se calme', 0, 'Siguen expuestos a vidrios y empujones.'],
+    ['Me quedo protegiendo la caja registradora de Don Ernesto', 0, 'Las personas van antes que los bienes.'],
+    ['Busco a los padres de los niños antes de moverlos de ahí', 0, 'Primero sácalos del peligro; luego reúnelos con su familia.']] },
+   { type: 'choice', q: 'Llega la policía y te pregunta qué pasó.', o: [
+    ['Describo solo hechos, sin señalar a nadie por aspecto o nacionalidad', 1, 'Trato igualitario y no discriminación.'],
+    ['Comento que había extranjeros en el grupo, por si ayuda a la investigación', 0, 'Señalar por nacionalidad es discriminatorio y no aporta hechos.'],
+    ['Prefiero no decir nada para no meterme en problemas con nadie', 0, 'Coordinar con las autoridades es parte de la respuesta.'],
+    ['Exagero lo ocurrido para que manden más patrullas a la zona', 0, 'La información debe ser veraz.']] },
+   { type: 'info', text: 'Las personas se retiran. La policía resguarda el local y se organiza la entrega de víveres en el albergue.' }
+  ] },
+  pap: { who: 'Don Ernesto, 60 años, comerciante', pop: 'Adulto en crisis', steps: [
+   { type: 'choice', pap: 'OBSERVAR', q: 'Don Ernesto tiene la mirada perdida y le tiemblan las manos.', o: [
+    ['Reviso si está herido y lo acompaño a un lugar más tranquilo', 1, 'Observar reacciones y necesidades urgentes.'],
+    ['Le ayudo a hacer el inventario de lo robado para la denuncia', 0, 'No es el momento: primero su estado y seguridad.'],
+    ['Le digo «al menos está vivo, lo material se recupera»', 0, 'Minimiza su pérdida.'],
+    ['Le doy un calmante que llevo en la mochila para el temblor', 0, 'No se medica: no es tu rol ni es seguro.']] },
+   { type: 'choice', pap: 'ESCUCHAR', q: '¿Cómo lo escuchas?', o: [
+    ['Sin presionarlo a contar detalles, validando su enojo', 1, 'Escuchar sin presionar y ayudar a calmarse.'],
+    ['Le pido que me cuente paso a paso todo lo que vio para desahogarse', 0, 'Forzar el relato detallado puede aumentar el malestar.'],
+    ['Le recomiendo no enojarse porque eso le sube la presión', 0, 'El enojo es una reacción esperable.'],
+    ['Le explico las fases del duelo para que entienda lo que siente', 0, 'No es psicoeducación teórica: es escucha.']] },
+   { type: 'choice', pap: 'CONECTAR', q: '¿Cómo lo conectas?', o: [
+    ['Lo conecto con su familia y le informo sobre denuncia, seguros y apoyos', 1, 'Información práctica y red de apoyo.'],
+    ['Le prometo que el gobierno le reembolsará todas las pérdidas', 0, 'No prometas lo que no puedes asegurar.'],
+    ['Le sugiero quedarse a dormir en el local para cuidarlo', 0, 'Lo expone y lo aísla.'],
+    ['Le doy el contacto de un abogado conocido mío para que lo defienda', 0, 'Conecta con servicios formales, no personales.']] },
+   { type: 'video', q: 'Graba cómo le hablarías a Don Ernesto, que acaba de ver cómo saquean su negocio.' }
+  ] } },
+
+ { id: 'multitud', name: 'Aglomeración en la vía norte', icon: '👥', tag: 'Control de multitudes · Discapacidad física', pos: [3, -38], col: 0x1abc9c,
+  ctx: 'Un auto se volcó en la vía norte. Más de 15 personas rodean el choque grabando con el celular y bloquean el paso de la ambulancia. Entre ellas, <b>Daniel (24)</b>, en silla de ruedas, quedó atrapado y está en pánico.',
+  phases: [{ t: 'cones', msg: 'Toma los conos (F) de la camioneta y colócalos en los 3 círculos amarillos para hacer un perímetro.' }, { t: 'protocol', k: 'a' }, { t: 'pap' }],
+  steps: { a: [
+   { type: 'choice', q: 'La gente sigue amontonada. ¿Cómo les hablas?', o: [
+    ['Me identifico y doy instrucciones cortas y claras con voz firme', 1, 'Mensajes cortos, concretos y con calma: «Retrocedan a la vereda, dejen libre el paso».'],
+    ['Grito «¡Peligro, puede explotar!» para que se alejen rápido', 0, 'Generar pánico con información falsa provoca estampidas.'],
+    ['Explico en detalle por qué la ambulancia necesita espacio para maniobrar', 0, 'En crisis, los mensajes deben ser breves.'],
+    ['Pido con amabilidad, uno por uno, que por favor se muevan', 0, 'Es lento: se necesita una instrucción clara para todo el grupo.']] },
+   { type: 'choice', q: 'Algunos quieren ayudar.', o: [
+    ['Les asigno tareas concretas y seguras, como guiar a la ambulancia', 1, 'Guiar a la ambulancia, traer mantas, cuidar el perímetro: dar tareas reduce el caos.'],
+    ['Les pido que saquen al herido del auto volcado entre todos', 0, 'Mover sin técnica puede agravar lesiones.'],
+    ['Les digo que se vayan, que entre más gente más riesgo hay', 0, 'Los testigos pueden ser recursos útiles.'],
+    ['Les pido que llamen todos al 911 al mismo tiempo para presionar', 0, 'Satura la línea: basta con una llamada con datos claros.']] },
+   { type: 'choice', q: 'Muchos graban a los heridos.', o: [
+    ['Pido con respeto que no graben, por la dignidad de los heridos', 1, 'La dignidad y la privacidad son principios de los PAP.'],
+    ['Les pido que graben solo sin mostrar las caras de los heridos', 0, 'Igual vulnera la privacidad y bloquea el paso.'],
+    ['Les quito el celular a los que se acercan demasiado', 0, 'Escala el conflicto.'],
+    ['Grabo yo también, como evidencia para el informe oficial', 0, 'Expones a las víctimas.']] },
+   { type: 'info', text: 'La multitud retrocede a las veredas y <b>la ambulancia pasa</b>.' }
+  ] },
+  pap: { who: 'Daniel, 24 años, usuario de silla de ruedas', pop: 'Discapacidad (física)', steps: [
+   { type: 'choice', pap: 'OBSERVAR', q: 'Daniel respira agitado y no puede salir del tumulto con su silla.', o: [
+    ['Me acerco de frente, a su altura, y me presento antes de actuar', 1, 'Observa sus necesidades de movilidad y emocionales, y entra en su campo visual.'],
+    ['Empujo su silla de inmediato hacia afuera para sacarlo rápido', 0, 'Pregunta antes: su silla es parte de su espacio personal.'],
+    ['Le pido a su acompañante que lo saque mientras yo controlo a la gente', 0, 'Háblale a él directamente.'],
+    ['Lo dejo para el final, porque está sentado y no corre peligro', 0, 'Está atrapado y en pánico: es prioritario.']] },
+   { type: 'choice', pap: 'ESCUCHAR', q: '¿Qué le dices?', o: [
+    ['Le pregunto «¿cómo prefieres que te ayude?» antes de tocar su silla', 1, 'Pregunta antes de asumir; el ajuste está en la forma de ayudar.'],
+    ['«Tranquilo, yo me encargo de todo, tú solo quédate quieto»', 0, 'Le quita autonomía.'],
+    ['Le hablo más despacio y con palabras sencillas para que entienda', 0, 'Una discapacidad física no implica dificultad para comprender.'],
+    ['«Respira, respira, respira» repetido hasta que se calme', 0, 'Primero pregunta y responde a lo que necesita.']] },
+   { type: 'choice', pap: 'CONECTAR', q: '¿Cómo cierras?', o: [
+    ['Lo llevo por una ruta accesible y lo conecto con sus apoyos y su red', 1, 'Lo llevas a un lugar seguro y accesible, preguntas por medicamentos o apoyos y lo conectas con su red.'],
+    ['Lo dejo en la vereda: ya está fuera del tumulto y a salvo', 0, 'Asegura que llegue a un lugar accesible y acompañado.'],
+    ['Lo llevo al albergue más cercano, aunque tenga escaleras en la entrada', 0, 'Debe ser accesible.'],
+    ['Le pido un taxi para que vuelva solo a su casa', 0, 'No lo aísles: conéctalo con su red.']] },
+   { type: 'video', q: 'Graba cómo le hablarías a Daniel (usuario de silla de ruedas) para ayudarlo a salir de la multitud.' }
+  ] } }
+];
+const STMAP = Object.fromEntries(STATIONS.map(s => [s.id, s]));
+
+/* ---------- QUIZ (Sala de evaluación) ---------- */
+const QUIZ = [
+ { q: 'Según la guía «Primera ayuda psicológica» de la OMS (2012), ¿qué grupos probablemente necesitan atención especial en una emergencia?', o: ['Niñez y adolescencia; personas con problemas de salud o discapacidad; personas en riesgo de discriminación', 'Niñez y adolescencia; adultos mayores que viven solos; personas sin vivienda propia ni empleo estable', 'Personas heridas de gravedad; personas con discapacidad; rescatistas y personal de salud expuestos', 'Mujeres embarazadas; personas con discapacidad; personas que perdieron a un familiar en el evento'], a: 0, e: 'La OMS señala esos tres grupos y recomienda detectarlos pronto y no separarlos de quien los cuida.' },
+ { q: 'Lucas (4 años) vuelve a mojar la cama y no quiere separarse de su mamá después del sismo. ¿Cómo se interpreta?', o: ['Señal de alarma: un niño de esa edad ya no debería retroceder, hay que derivar', 'Reacción esperable: aferrarse al cuidador y volver a conductas superadas', 'Conducta aprendida para llamar la atención de la madre: conviene no reforzarla', 'Indicador de que la madre transmite su ansiedad al niño y debe recibir terapia'], a: 1, e: 'Entre 0 y 5 años se aferran al cuidador, lloran más o vuelven a conductas ya superadas.' },
+ { q: 'Ana (9 años) juega una y otra vez a que «la casa se cae». ¿Qué haces?', o: ['Le propongo un juego distinto para que deje de revivir lo que pasó', 'Le explico que eso ya pasó y que no debe seguir pensando en el sismo', 'La acompaño: es esperable a su edad; doy juego, rutina y espacios seguros', 'Lo registro como reexperimentación y pido evaluación de estrés postraumático'], a: 2, e: 'Entre 6 y 11 años, el juego que repite lo vivido es esperable; la rutina y el juego ayudan a recuperar la calma.' },
+ { q: '¿Cuándo conviene derivar a un niño o adolescente a atención especializada?', o: ['Cuando presenta cualquier reacción emocional intensa en las primeras 72 horas', 'Cuando las reacciones duran semanas o le impiden comer, dormir o estudiar', 'Cuando los padres notan cambios de conducta, aunque sean leves y pasajeros', 'Cuando vuelve a conductas que ya había superado, como mojar la cama'], a: 1, e: 'Derivar si las reacciones duran semanas o impiden comer, dormir o estudiar.' },
+ { q: 'Un adolescente de 15 años está irritable, se aísla y quiere hacerse cargo de toda su familia. ¿Qué es correcto?', o: ['Reforzar su rol de cuidador, porque le da sentido de control y lo ayuda a recuperarse', 'Respetar su aislamiento: los adolescentes necesitan espacio y se recuperan solos', 'Tratarlo con respeto y protegerlo de riesgos; sus reacciones son esperables', 'Derivarlo de inmediato: la irritabilidad y el aislamiento indican depresión'], a: 2, e: 'En la adolescencia son esperables la irritabilidad, el aislamiento, las conductas de riesgo o asumir roles de adulto.' },
+ { q: '¿Qué tres acciones resumen cómo dar PAP a niños y adolescentes?', o: ['Distraerlos del evento, darles tareas de adulto y llevarlos a un espacio infantil separado', 'Explicarles con detalle lo ocurrido, evaluarlos y derivarlos a un especialista', 'Mantenerlos con sus cuidadores, hablarles a su altura con la verdad y dar rutina y juego', 'Hablarles a su altura, prometerles que todo estará bien y mantener la calma'], a: 2, e: 'Mantener con cuidadores, hablar a su altura con la verdad según la edad, y dar rutina y juego.' },
+ { q: 'Ante un adulto mayor o una persona con discapacidad, ¿cuál es la primera pregunta recomendada?', o: ['«¿Hay algún familiar responsable con quien deba hablar?»', '«¿Cómo prefiere que le ayude en este momento?»', '«¿Qué medicamentos toma y para qué enfermedad?»', '«¿Puede movilizarse solo o necesita que lo carguen?»'], a: 1, e: 'Pregunta antes de asumir: el ajuste está en la forma de ayudar, no en hacerlo todo por la persona.' },
+ { q: 'Con una persona con discapacidad auditiva, ¿qué ajuste de comunicación es adecuado?', o: ['Hablar más alto y vocalizando de forma exagerada para facilitar la lectura labial', 'Comunicarse a través de su acompañante, que conoce mejor sus necesidades', 'Hablar claro y de frente, y apoyarse en escritura o señas si hace falta', 'Darle la información por escrito con todos los detalles para que no falte nada'], a: 2, e: 'Comunicación: habla claro y de frente; usa escritura o señas si hace falta.' },
+ { q: '¿Por qué las personas migrantes pueden estar en mayor riesgo durante una emergencia?', o: ['Pueden no conocer los servicios, no hablar el idioma o temer a las autoridades', 'Suelen tener menos recursos psicológicos de afrontamiento que la población local', 'Las leyes de emergencia no les garantizan atención de salud gratuita', 'Tienden a aislarse de la población local por diferencias culturales'], a: 0, e: 'Por eso se explica dónde y cómo recibir ayuda, en su idioma si es posible, con trato igualitario y confidencialidad.' },
+ { q: '¿Cuáles son los tres principios de acción de los primeros auxilios psicológicos?', o: ['Escuchar, contener y derivar', 'Observar, escuchar y conectar', 'Evaluar, intervenir y seguir', 'Proteger, calmar y luego orientar'], a: 1, e: 'Observar · Escuchar · Conectar. La ayuda es la misma; cambia la forma según cada persona.' }
+];
+
+/* ---------- Temas del docente ---------- */
+const TEACH = [
+ ['OBSERVAR', 'Explica qué observas al llegar: seguridad, personas con necesidades urgentes y reacciones de estrés.'],
+ ['ESCUCHAR', 'Explica cómo te presentas, preguntas por necesidades y escuchas sin presionar.'],
+ ['CONECTAR', 'Explica cómo conectas a la persona con necesidades básicas, información y sus seres queridos.'],
+ ['Niño de 0 a 5 años', 'Explica cómo darías PAP a un niño de 4 años que se aferra a su mamá y moja la cama.'],
+ ['Niño de 6 a 11 años', 'Explica cómo le hablarías a un niño de 8 años que pregunta una y otra vez si volverá a temblar.'],
+ ['Adolescente', 'Explica cómo acompañarías a un adolescente irritable que quiere asumir el rol de adulto.'],
+ ['Adulto mayor', 'Explica cómo ajustarías los PAP a una persona mayor que perdió sus lentes y su medicación.'],
+ ['Persona con discapacidad', 'Explica cómo ajustarías la comunicación y la movilidad para una persona con discapacidad.'],
+ ['Persona migrante', 'Explica cómo ayudarías a una persona migrante que no habla español y teme a las autoridades.'],
+ ['Niño solo (no acompañado)', 'Explica qué harías si encuentras a un niño solo después del sismo.']
+];
+
+/* =========================================================
+   ESTADO GLOBAL
+   ========================================================= */
+const me = { id: '', name: '', group: '', room: '', char: 'psicologa', score: 0, stations: {}, quiz: {}, videos: 0, startTs: 0 };
+let world = { st: {}, objs: {}, fire: 100, cones: {} };
+let players = {};       // remotos
+let chat = {};
+let online = false, es = null;
+let playing = false;
+let quality = 'med';
+
+function stPh(id) { return (world.st && world.st[id] && world.st[id].ph) || 0; }
+function stPhase(id) { const s = STMAP[id]; return s.phases[Math.min(stPh(id), s.phases.length - 1)]; }
+function stMedDone(id) { return stPhase(id).t === 'pap'; }
+function myDone(id) { return !!(me.stations[id] && me.stations[id].pap); }
+
+/* =========================================================
+   RED (Firebase Realtime Database por REST + SSE)
+   ========================================================= */
+const roomPath = () => `${DB}/multi/${APP}/${encodeURIComponent(me.room)}`;
+function setPath(obj, parts, val) {
+ if (!parts.length) return val;
+ let o = obj;
+ for (let i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || o[parts[i]] === null) o[parts[i]] = {}; o = o[parts[i]]; }
+ const k = parts[parts.length - 1];
+ if (val === null) delete o[k]; else o[k] = val;
+ return obj;
+}
+let room = {};
+function applyRoom() {
+ world = Object.assign({ st: {}, objs: {}, fire: 100, cones: {} }, room.world || {});
+ if (world.fire == null) world.fire = 100;
+ players = room.players || {};
+ chat = room.chat || {};
+ renderChat();
+}
+function connect() {
+ if (!window.EventSource) { setNet(false); return; }
+ try {
+  es = new EventSource(`${roomPath()}.json`);
+  const onPut = (ev, isPatch) => {
+   const d = JSON.parse(ev.data); if (!d) return;
+   const parts = d.path.split('/').filter(Boolean);
+   if (isPatch) { for (const k in d.data) setPath(room, parts.concat(k.split('/').filter(Boolean)), d.data[k]); }
+   else { if (!parts.length) room = d.data || {}; else setPath(room, parts, d.data); }
+   applyRoom(); setNet(true);
+  };
+  es.addEventListener('put', e => onPut(e, false));
+  es.addEventListener('patch', e => onPut(e, true));
+  es.addEventListener('auth_revoked', () => setNet(false));
+  es.addEventListener('cancel', () => { setNet(false, 'La sala online no tiene permisos (revisa las reglas de Firebase). Juegas en modo individual.'); es.close(); });
+  es.onerror = () => { if (!online) setNet(false); };
+ } catch (e) { setNet(false); }
+}
+function setNet(v, msg) {
+ const was = online; online = v;
+ $('hNet').textContent = v ? `🟢 Online · sala ${me.room}` : '⚪ Modo individual';
+ if (msg && was !== v) toast(msg, '#c0392b');
+}
+async function rput(path, val) {
+ setPath(room, path.split('/').filter(Boolean), val); applyRoom();
+ if (!online) return;
+ try { await fetch(`${roomPath()}/${path}.json`, { method: 'PUT', body: JSON.stringify(val) }); } catch (e) { }
+}
+function setWorld(path, val) { return rput('world/' + path, val); }
+let lastSend = 0, lastSent = '';
+function sendMe(force) {
+ if (!online) return;
+ const now = performance.now(); if (!force && now - lastSend < 140) return;
+ const p = { n: me.name, c: me.char, x: +player.pos.x.toFixed(2), z: +player.pos.z.toFixed(2), r: +player.ry.toFixed(2), a: player.anim, h: held ? held.id : '', s: me.score, t: Date.now() };
+ const k = JSON.stringify([p.x, p.z, p.r, p.a, p.h, p.s]);
+ if (!force && k === lastSent && now - lastSend < 2000) return;
+ lastSend = now; lastSent = k;
+ fetch(`${roomPath()}/players/${me.id}.json`, { method: 'PUT', body: JSON.stringify(p) }).catch(() => { });
+}
+async function sendChat(m) {
+ const v = { n: me.name, m: m.slice(0, 120), t: Date.now() };
+ if (online) { try { await fetch(`${roomPath()}/chat.json`, { method: 'POST', body: JSON.stringify(v) }); } catch (e) { } }
+ else { chat['l' + Date.now()] = v; renderChat(); }
+}
+function renderChat() {
+ const arr = Object.values(chat || {}).filter(x => x && x.t).sort((a, b) => a.t - b.t).slice(-6);
+ $('msgs').innerHTML = arr.map(c => `<div><b>${esc(c.n)}:</b> ${esc(c.m)}</div>`).join('');
+}
+window.addEventListener('beforeunload', () => { if (online) { try { fetch(`${roomPath()}/players/${me.id}.json`, { method: 'DELETE', keepalive: true }); } catch (e) { } } });
+
+// Entregas al docente (crear solamente)
+async function dbPost(col, val) {
+ const r = await fetch(`${DB}/apps/${APP}/${col}.json`, { method: 'POST', body: JSON.stringify(val) });
+ if (!r.ok) throw new Error('HTTP ' + r.status);
+ return (await r.json()).name;
+}
+async function dbPut(path, val) {
+ const r = await fetch(`${DB}/apps/${APP}/${path}.json`, { method: 'PUT', body: JSON.stringify(val) });
+ if (!r.ok) throw new Error('HTTP ' + r.status);
+}
+async function saveResult(reason) {
+ const est = {};
+ STATIONS.forEach(s => { const m = me.stations[s.id]; if (m) est[s.id] = { med: m.med || 0, pap: m.papScore || 0, video: !!m.video }; });
+ const qc = Object.values(me.quiz).filter(x => x.ok).length;
+ const nota = calcNota();
+ const val = { nombre: me.name, grupo: me.group, sala: me.room, personaje: me.char, puntaje: me.score, nota: nota.total, desglose: nota, explicacionesDocente: me.teach || 0, emergencias: Object.keys(me.stations).filter(k => me.stations[k].pap).length, quizCorrectas: qc, quizRespondidas: Object.keys(me.quiz).length, videos: me.videos, estaciones: est, quiz: me.quiz, minutos: Math.round((Date.now() - me.startTs) / 60000), motivo: reason, ts: Date.now() };
+ try { localStorage.setItem('rescatePAP_prog_' + (me.name + '|' + me.group).toLowerCase(), JSON.stringify({ stations: me.stations, quiz: me.quiz, score: me.score, videos: me.videos, teach: me.teach || 0 })); } catch (e) { }
+ try { await dbPost('resultados', val); return true; } catch (e) { return false; }
+}
+
+/* =========================================================
+   JUGADOR, CÁMARA Y CONTROLES
+   ========================================================= */
+const player = { pos: new THREE.Vector3(0, 0, 20), ry: Math.PI, speed: 0, anim: 'idle', avatar: null, crouch: false };
+let camYaw = Math.PI, camPitch = 0.32, camDist = 6.5;
+const keys = {};
+let held = null;    // {id, kind}
+let spraying = false;
+
+function buildPlayerAvatar() {
+ if (player.avatar) scene.remove(player.avatar.g);
+ const c = CHARS.find(x => x.id === me.char);
+ player.avatar = makeHuman(c); scene.add(player.avatar.g);
+ const lb = label(me.name, CHARS.find(x => x.id === me.char).n, '#d99a2b'); lb.position.y = 2.35; player.avatar.g.add(lb);
+}
+
+addEventListener('keydown', e => {
+ if (!playing) return;
+ if (document.activeElement === $('chatIn')) { if (e.key === 'Enter') { const v = $('chatIn').value.trim(); if (v) sendChat(v); $('chatIn').value = ''; $('chatIn').classList.add('hidden'); $('chatIn').blur(); } if (e.key === 'Escape') { $('chatIn').classList.add('hidden'); $('chatIn').blur(); } return; }
+ if (!$('modal').classList.contains('hidden')) { modalKey(e); return; }
+ const k = e.key.toLowerCase(); keys[k] = true;
+ if (k === 'tab') { e.preventDefault(); $('stlist').classList.toggle('hidden'); }
+ if (k === 'f') toggleGrab();
+ if (k === 'e') interact();
+ if (k === 'c') player.crouch = true;
+ if (k === 't') { e.preventDefault(); $('chatIn').classList.remove('hidden'); $('chatIn').focus(); }
+ if (k === 'm') { muted = !muted; if (rainGain) rainGain.gain.value = muted ? 0 : 0.1; toast(muted ? 'Sonido apagado' : 'Sonido encendido'); }
+});
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k] = false; if (k === 'c') player.crouch = false; if (k === 'e') spraying = false; if (!$('modal').classList.contains('hidden')) modalKeyUp(e); });
+// cámara con arrastre
+let drag = null;
+canvas.addEventListener('pointerdown', e => { if (!playing) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; camYaw -= (e.clientX - drag.x) * 0.006; camPitch = clamp(camPitch + (e.clientY - drag.y) * 0.004, 0.05, 1.1); drag.x = e.clientX; drag.y = e.clientY; });
+addEventListener('pointerup', e => { if (drag && drag.id === e.pointerId) drag = null; });
+canvas.addEventListener('wheel', e => { camDist = clamp(camDist + e.deltaY * 0.005, 3, 12); }, { passive: true });
+// táctil
+const isTouch = matchMedia('(pointer:coarse)').matches;
+const joy = { x: 0, y: 0, id: null };
+function joyMove(e) { const r = $('joy').getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy), m = 50; if (d > m) { dx *= m / d; dy *= m / d; } joy.x = dx / m; joy.y = dy / m; $('joyK').style.transform = `translate(${dx}px,${dy}px)`; }
+$('joy').addEventListener('pointerdown', e => { joy.id = e.pointerId; $('joy').setPointerCapture(e.pointerId); joyMove(e); e.stopPropagation(); });
+$('joy').addEventListener('pointermove', e => { if (joy.id === e.pointerId) joyMove(e); });
+$('joy').addEventListener('pointerup', () => { joy.id = null; joy.x = joy.y = 0; $('joyK').style.transform = ''; });
+$('tbE').addEventListener('pointerdown', e => { e.stopPropagation(); keys.e = true; interact(); });
+$('tbE').addEventListener('pointerup', () => { keys.e = false; spraying = false; });
+$('tbF').addEventListener('pointerdown', e => { e.stopPropagation(); toggleGrab(); });
+$('tbRun').addEventListener('pointerdown', e => { e.stopPropagation(); keys.shift = !keys.shift; $('tbRun').style.background = keys.shift ? '#d99a2b' : ''; });
+$('tbC').addEventListener('pointerdown', e => { e.stopPropagation(); player.crouch = true; });
+$('tbC').addEventListener('pointerup', () => { player.crouch = false; });
+$('tbTab').addEventListener('pointerdown', e => { e.stopPropagation(); $('stlist').classList.toggle('hidden'); });
+
+function collide(p, r = 0.35) {
+ for (const c of colliders) {
+  if (p.x > c.x1 - r && p.x < c.x2 + r && p.z > c.z1 - r && p.z < c.z2 + r) {
+   const dl = p.x - (c.x1 - r), dr = (c.x2 + r) - p.x, dt = p.z - (c.z1 - r), db = (c.z2 + r) - p.z;
+   const m = Math.min(dl, dr, dt, db);
+   if (m === dl) p.x = c.x1 - r; else if (m === dr) p.x = c.x2 + r; else if (m === dt) p.z = c.z1 - r; else p.z = c.z2 + r;
+  }
+ }
+ p.x = clamp(p.x, -115, 115); p.z = clamp(p.z, -115, 115);
+}
+
+/* =========================================================
+   NPCs Y OBJETOS AGARRABLES
+   ========================================================= */
+const npcs = [];   // {h, pose, label, station, fn(t)}
+function addNPC(o, x, z, ry, pose, lbl, sub) {
+ const h = makeHuman(o); h.g.position.set(x, 0, z); h.g.rotation.y = ry; scene.add(h.g); h.pose = pose;
+ if (lbl) { const l = label(lbl, sub); l.position.y = 2.3 / (o.scale || 1); h.g.add(l); h.lbl = l; }
+ npcs.push(h); return h;
+}
+// víctimas y personas de cada estación
+const N = {};
+N.luis = addNPC({ shirt: 0x5a6e7c, pants: 0x30343a, hairStyle: 'short', hair: 0x2a2a2a }, 6, 0.6, 1.2, 'lying', 'Don Luis, 52', 'inconsciente');
+N.marta = addNPC({ shirt: 0x8e3b5a, pants: 0x1f2a3a, hairStyle: 'long' }, 8.6, 2.6, -2.2, 'panic', 'Marta, 49', 'persona sorda');
+N.kevin = addNPC({ shirt: 0x26303a, pants: 0x2a4a6a, hairStyle: 'short', scale: 0.95 }, -27.6, -3.0, 0.3, 'sit', 'Kevin, 16', 'aturdido');
+N.rosa = addNPC({ shirt: 0x6a4c8c, pants: 0x3a3a46, hairStyle: 'gray', glasses: false, skin: 0xd8ad8c }, 30.5, 7.2, Math.PI, 'sit', 'Doña Rosa, 74', 'herida en muslo');
+N.mateo = addNPC({ shirt: 0xd35400, pants: 0x2c3e50, hairStyle: 'short', scale: 0.7 }, 28.6, 31.8, Math.PI, 'choking', 'Mateo, 8', '¡no puede respirar!');
+N.carmen = addNPC({ shirt: 0x7f8c8d, pants: 0x34495e, hairStyle: 'gray' }, 27.3, 32.6, Math.PI * 0.8, 'panic', 'Abuela Carmen, 70');
+N.nadege = addNPC({ shirt: 0xe1a83a, pants: 0x5a3a1a, hairStyle: 'long', skin: 0x5c3a24, hair: 0x0a0a0a }, 38.2, 32, Math.PI, 'holdbaby', 'Nadège', 'mamá migrante');
+{ const baby = new THREE.Group(); mesh(new THREE.SphereGeometry(0.11, 12, 10), M(0x5c3a24, 0.55), 0, 0.12, 0.02, baby); const b = mesh(capsule(0.1, 0.2), M(0xf2e6c9, 0.9), 0, -0.07, 0, baby); b.rotation.x = 0.3; baby.position.set(0, 1.18, 0.32); N.nadege.g.add(baby); }
+N.andres = addNPC({ shirt: 0x445566, pants: 0x223344, hairStyle: 'short' }, -56.8, -23, 1.5, 'swim', 'Andrés, 30', 'se ahoga');
+N.valeria = addNPC({ shirt: 0x2e86c1, pants: 0x1b2631, hairStyle: 'long', scale: 0.95 }, -50.5, -27, 1.4, 'panic', 'Valeria, 15');
+N.sofia = addNPC({ shirt: 0xff7eb3, pants: 0x7d3c98, hairStyle: 'long', scale: 0.58 }, -24.5, -30.2, 2.5, 'cry', 'Sofía, 5');
+N.lucia = addNPC({ shirt: 0x48c9b0, pants: 0x34495e, hairStyle: 'long' }, -31.5, -20, 2.8, 'cry', 'Lucía', 'mamá de Sofía');
+N.ernesto = addNPC({ shirt: 0xf0f0f0, pants: 0x3e3e3e, hairStyle: 'gray' }, 56, -15.8, 0.1, 'idle', 'Don Ernesto, 60', 'dueño, en shock');
+N.daniel = addNPC({ shirt: 0x27ae60, pants: 0x2c3e50, hairStyle: 'short' }, 6.5, -37.5, -1.4, 'sit', 'Daniel, 24', 'silla de ruedas');
+{ const w = new THREE.Group(); w.position.set(6.5, 0, -37.5); w.rotation.y = -1.4; scene.add(w); [[-0.3], [0.3]].forEach(([x]) => { const t = mesh(new THREE.TorusGeometry(0.3, 0.03, 8, 24), M(0x333333, 0.4, 0.6), x, 0.32, 0, w); t.rotation.y = Math.PI / 2; }); mesh(new THREE.BoxGeometry(0.5, 0.06, 0.45), M(0x222222, 0.8), 0, 0.5, 0.05, w); mesh(new THREE.BoxGeometry(0.5, 0.5, 0.05), M(0x222222, 0.8), 0, 0.78, -0.18, w); N.daniel.g.position.y = 0.05; }
+N.teacher = addNPC({ shirt: 0x0f2a44, pants: 0x2b3138, hairStyle: 'short', glasses: true, vest: 0x1f8f86, skin: 0xc99b78 }, TP.x, TP.z - 0.6, Math.PI, 'teach', 'Docente UPS', 'explícame un paso de PAP');
+// perro
+const dog = makeDog(); dog.position.set(-22.2, 0.05, -33.2); dog.rotation.set(0, 0.6, Math.PI / 2); scene.add(dog);
+// saqueadores
+const looters = [];
+for (let i = 0; i < 5; i++) { const h = addNPC({ shirt: [0x333333, 0x5d4037, 0x1a237e, 0x4a148c, 0x263238][i], pants: 0x1c1c1c, head: i % 2 ? 'cap' : null, headColor: 0x111111 }, 50 + i * 2, -15.5 + rnd(-1, 1), rnd(0, 6), 'loot'); h.home = new THREE.Vector3(h.g.position.x, 0, h.g.position.z); h.dir = rnd(0, 6); looters.push(h); }
+// multitud
+const crowd = [];
+for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = rnd(3.2, 5.5); const h = addNPC({ shirt: new THREE.Color().setHSL(Math.random(), 0.35, 0.4).getHex(), pants: 0x2b3138, hairStyle: Math.random() < 0.4 ? 'long' : 'short', scale: rnd(0.92, 1.06) }, 0 + Math.cos(a) * r, -42 + Math.sin(a) * r, 0, Math.random() < 0.7 ? 'phone' : 'idle'); h.g.lookAt(0, 0, -42); h.home = h.g.position.clone(); h.away = new THREE.Vector3(Math.cos(a) < 0 ? -10.5 : 10.5, 0, -42 + Math.sin(a) * 8); crowd.push(h); }
+// rescatistas de ambiente
+addNPC(CHARS[0], 15.5, 12, -1.2, 'idle', 'Paramédica', 'ambulancia');
+addNPC(CHARS[5], -6, 19.5, 0.4, 'idle', 'Agente de tránsito');
+
+// objetos agarrables
+const grabs = {};
+function addGrab(id, obj, x, z, kind, y = 0) { obj.position.set(x, y, z); scene.add(obj); grabs[id] = { id, obj, kind, home: new THREE.Vector3(x, y, z), baseY: y }; }
+{ const ext = new THREE.Group(); mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.55, 16), M(0xc0161b, 0.35, 0.3), 0, 0.3, 0, ext); mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.1, 8), M(0x222222, 0.4, 0.6), 0, 0.62, 0, ext); const hose = mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.35, 6), M(0x111111, 0.7), 0.1, 0.5, 0.08, ext); hose.rotation.x = 1; addGrab('ext', ext, -34, 11.0, 'ext'); }
+{ const ring = new THREE.Group(); const tm = mesh(new THREE.TorusGeometry(0.38, 0.11, 12, 28), M(0xff5a1f, 0.6), 0, 0, 0, ring); [0, 1, 2, 3].forEach(i => { const b = mesh(new THREE.TorusGeometry(0.38, 0.115, 12, 4, 0.35), M(0xffffff, 0.6), 0, 0, 0, ring); b.rotation.z = i * Math.PI / 2 + 0.6; }); ring.rotation.x = Math.PI / 2; addGrab('aro', ring, -49.2, -19.2, 'obj', 1.3); mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.8, 8), M(0x777777, 0.5, 0.6), -49.2, 0.9, -19.6); }
+for (let i = 0; i < 3; i++) { const c = new THREE.Group(); mesh(new THREE.ConeGeometry(0.22, 0.7, 16), M(0xff6a00, 0.6), 0, 0.38, 0, c); mesh(new THREE.BoxGeometry(0.45, 0.04, 0.45), M(0x222222, 0.8), 0, 0.02, 0, c); const s = mesh(new THREE.CylinderGeometry(0.135, 0.165, 0.1, 16, 1, true), M(0xeeeeee, 0.3, 0.2, { emissive: 0x666666 }), 0, 0.4, 0, c); addGrab('cono' + i, c, 7.5 + i * 0.6, -31.5, 'obj'); }
+// camioneta de conos
+{ const v = car(0xf2f2f2, 9.5, -31.5, Math.PI / 2, {}); }
+const CONE_SPOTS = [[-4, -35.5], [4.5, -35.5], [0, -49]];
+const coneMarks = CONE_SPOTS.map(([x, z]) => { const m = mesh(new THREE.RingGeometry(0.6, 0.85, 32), new THREE.MeshBasicMaterial({ color: 0xffd400, transparent: true, opacity: 0.85 }), x, 0.06, z, scene, false); m.rotation.x = -Math.PI / 2; return m; });
+grabs.kevin = { id: 'kevin', obj: N.kevin.g, kind: 'person', home: N.kevin.g.position.clone(), baseY: 0, h: N.kevin, rest: 'sit' };
+grabs.sofia = { id: 'sofia', obj: N.sofia.g, kind: 'person', home: N.sofia.g.position.clone(), baseY: 0, h: N.sofia, rest: 'cry' };
+// zonas seguras
+const zoneMeshes = {};
+STATIONS.forEach(s => s.phases.forEach(p => { if (p.zone) { const m = mesh(new THREE.RingGeometry(p.zone[2] - 0.25, p.zone[2], 40), new THREE.MeshBasicMaterial({ color: 0x2ecc71, transparent: true, opacity: 0.8, side: THREE.DoubleSide }), p.zone[0], 0.07, p.zone[1], scene, false); m.rotation.x = -Math.PI / 2; m.visible = false; zoneMeshes[s.id + p.t] = m; } }));
+
+// balizas de estación
+const beacons = {};
+STATIONS.forEach(s => {
+ const b = mesh(new THREE.CylinderGeometry(0.5, 0.5, 40, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), s.pos[0], 20, s.pos[1], scene, false);
+ const ic = label(s.icon + ' ' + s.name, s.tag, '#ffffff', 'rgba(192,57,43,.85)'); ic.position.set(s.pos[0], 4.2, s.pos[1]); ic.scale.set(4.2, 1.05, 1); scene.add(ic);
+ beacons[s.id] = { b, ic };
+});
+// atriles del quiz
+const podiums = [];
+QUIZ.forEach((q, i) => {
+ const row = i < 5 ? 0 : 1, col = i % 5;
+ const x = QR.x - 8 + col * 4, z = QR.z - 2 + row * 5;
+ const g = new THREE.Group(); g.position.set(x, 0.2, z); scene.add(g);
+ mesh(new THREE.BoxGeometry(0.7, 1.1, 0.5), M(0x5a4636, 0.6), 0, 0.55, 0, g);
+ const scrM = M(0x1f8f86, 0.3, 0, { emissive: 0x1f8f86, emissiveIntensity: 0.8 });
+ const scr = mesh(new THREE.BoxGeometry(0.75, 0.05, 0.55), scrM, 0, 1.13, 0, g); scr.rotation.x = -0.35;
+ const l = label('Pregunta ' + (i + 1), 'acércate y pulsa E'); l.position.y = 1.9; l.scale.set(1.8, 0.45, 1); g.add(l);
+ addCol(x, z, 0.7, 0.5);
+ podiums.push({ i, x, z, scrM, l });
+});
+
+/* =========================================================
+   AGARRAR / SOLTAR (Gang Beasts)
+   ========================================================= */
+function grabbable(g) {
+ const holderOther = world.objs && world.objs[g.id] && world.objs[g.id].by && world.objs[g.id].by !== me.id && players[world.objs[g.id].by] && Date.now() - players[world.objs[g.id].by].t < 10000;
+ if (holderOther) return false;
+ if (g.id === 'kevin' && stPhase('fuego').t !== 'drag') return false;
+ if (g.id === 'sofia' && stPhase('perro').t !== 'drag') return false;
+ if (g.id === 'aro' && stPhase('ahogado').t !== 'carry') return false;
+ if (g.id.startsWith('cono') && world.cones && world.cones[g.id] != null) return false;
+ return true;
+}
+function nearestGrab() {
+ let best = null, bd = 2.2;
+ for (const id in grabs) { const g = grabs[id]; if (!grabbable(g)) continue; const d = Math.hypot(g.obj.position.x - player.pos.x, g.obj.position.z - player.pos.z); if (d < bd) { bd = d; best = g; } }
+ return best;
+}
+let grabAnim = 0;
+function toggleGrab() {
+ initAudio();
+ if (held) { release(); return; }
+ grabAnim = 0.6;
+ const g = nearestGrab();
+ if (!g) { toast('Nada que agarrar aquí (acércate más)'); return; }
+ held = g; beep(520, .06);
+ setWorld('objs/' + g.id, { by: me.id, x: g.obj.position.x, z: g.obj.position.z });
+ if (g.kind === 'person') g.h.pose = 'dragged';
+ toast(g.kind === 'ext' ? 'Tienes el extintor: mantén E cerca del fuego' : g.kind === 'person' ? 'Arrastrando… llévalo a la zona verde (F para soltar)' : 'Agarrado (F para soltar)');
+}
+function release() {
+ const g = held; held = null; spraying = false;
+ const p = g.obj.position;
+ if (g.kind === 'person') { g.h.pose = g.rest; }
+ g.obj.position.y = g.baseY;
+ setWorld('objs/' + g.id, { by: '', x: +p.x.toFixed(2), z: +p.z.toFixed(2) });
+ // validaciones de fase
+ for (const s of STATIONS) {
+  const ph = stPhase(s.id);
+  if ((ph.t === 'drag' || ph.t === 'carry') && ph.obj === g.id) {
+   const d = Math.hypot(p.x - ph.zone[0], p.z - ph.zone[1]);
+   if (d < ph.zone[2] + 0.3) { advance(s.id, ph.t === 'drag' ? '¡Persona fuera de peligro!' : '¡Andrés se aferra al salvavidas y lo sacan a la orilla!'); addScore(80, 'Rescate'); }
+  }
+ }
+ if (g.id.startsWith('cono') && stPhase('multitud').t === 'cones') {
+  CONE_SPOTS.forEach(([x, z], i) => { if (Math.hypot(p.x - x, p.z - z) < 1.2) { setWorld('cones/' + g.id, i); g.obj.position.set(x, 0, z); addScore(20, 'Cono'); } });
+  setTimeout(() => { if (Object.keys(world.cones || {}).length >= 3 && stPhase('multitud').t === 'cones') advance('multitud', 'Perímetro listo. Ahora habla con la multitud (E).'); }, 300);
+ }
+}
+function advance(id, msg) {
+ const cur = stPh(id);
+ setWorld('st/' + id, { ph: cur + 1, by: me.name, t: Date.now() });
+ if (msg) toast(msg, '#2e9e5b'); good();
+}
+
+/* =========================================================
+   INTERACCIÓN
+   ========================================================= */
+function interactables() {
+ const L = [];
+ STATIONS.forEach(s => {
+  const ph = stPhase(s.id);
+  const p = new THREE.Vector3(s.pos[0], 0, s.pos[1]);
+  if (ph.t === 'protocol') L.push({ p, r: 3.2, txt: `Atender: ${s.name}`, fn: () => openProtocol(s, ph.k) });
+  else if (ph.t === 'pap' && !myDone(s.id)) L.push({ p, r: 3.2, txt: `PAP: ${s.pap.who}`, fn: () => openPAP(s) });
+  else if (ph.t === 'pap' && myDone(s.id)) L.push({ p, r: 3.2, txt: `✔ Ya atendiste: ${s.name}`, fn: () => toast('Ya completaste esta emergencia. ¡Ayuda a tu equipo en otra!') });
+ });
+ podiums.forEach(pd => L.push({ p: new THREE.Vector3(pd.x, 0, pd.z), r: 1.8, txt: me.quiz[pd.i] ? `Pregunta ${pd.i + 1} (respondida)` : `Leer pregunta ${pd.i + 1}`, fn: () => openQuiz(pd.i) }));
+ L.push({ p: new THREE.Vector3(TP.x, 0, TP.z - 0.6), r: 2.8, txt: 'Hablar con el docente', fn: openTeacher });
+ return L;
+}
+let curInter = null;
+function nearFire() { return stPhase('fuego').t === 'fire' && Math.hypot(fireGroup.position.x - player.pos.x, fireGroup.position.z - player.pos.z) < 7; }
+function interact() {
+ initAudio();
+ if (held && held.kind === 'ext' && nearFire()) { spraying = true; return; }
+ if (curInter) { if (held) release(); curInter.fn(); }
+}
+
+/* =========================================================
+   MODAL Y MINIJUEGOS
+   ========================================================= */
+let M_ = null; // estado del modal
+function openModal(pill, title, onClose) {
+ $('mPill').textContent = pill; $('mTitle').textContent = title;
+ $('modal').classList.remove('hidden'); keysReset();
+ M_ = { onClose };
+}
+function closeModal() { if (M_ && M_.cleanup) M_.cleanup(); const oc = M_ && M_.onClose; M_ = null; $('modal').classList.add('hidden'); if (oc) oc(); }
+$('mClose').addEventListener('click', closeModal);
+function keysReset() { for (const k in keys) keys[k] = false; }
+function modalKey(e) { if (e.key === 'Escape') { closeModal(); return; } if (M_ && M_.key) M_.key(e); }
+function modalKeyUp(e) { if (M_ && M_.keyUp) M_.keyUp(e); }
+const body = () => $('mBody');
+
+function runSteps(s, steps, kind, done) {
+ let i = 0, score = 0, max = 0, vid = 0;
+ const prog = () => `<div class="prog">${steps.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('')}</div>`;
+ const head = () => `${prog()}<div class="ctx">${kind === 'pap' ? `<b>Persona:</b> ${esc(s.pap.who)} · <b>Población:</b> ${esc(s.pap.pop)}` : s.ctx}</div>`;
+ const next = () => { i++; if (i >= steps.length) done(score, max, vid); else show(); };
+ const show = () => {
+  const st = steps[i]; if (M_) { M_.key = null; M_.keyUp = null; if (M_.cleanup) { M_.cleanup(); M_.cleanup = null; } }
+  if (st.type === 'choice') {
+   max += 100; let tries = 0;
+   const opts = shuffle(st.o.map((o, j) => ({ t: o[0], ok: o[1], fb: o[2], j })));
+   body().innerHTML = head() + (st.pap ? `<span class="papbadge">${st.pap}</span>` : '') + `<div class="stepq">${st.q}</div><div id="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div id="fbx"></div>`;
+   body().querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    const o = opts[+b.dataset.k];
+    if (o.ok) {
+     b.classList.add('good'); good(); const pts = tries === 0 ? 100 : tries === 1 ? 30 : 0; score += pts;
+     body().querySelectorAll('.opt').forEach(x => x.disabled = true);
+     $('fbx').innerHTML = `<div class="fb ok">✔ ${esc(o.fb)} <b>(+${pts})</b></div><button class="btn teal" id="nx">Continuar →</button>`;
+     $('nx').addEventListener('click', next);
+    } else { tries++; b.classList.add('bad'); b.disabled = true; bad(); $('fbx').innerHTML = `<div class="fb no">✘ ${esc(o.fb)} Intenta de nuevo.</div>`; }
+   }));
+  } else if (st.type === 'order') {
+   max += 100; let errs = 0, pos = 0;
+   const items = shuffle(st.items.map((t, j) => ({ t, j })).concat((st.trap || []).map(([t, fb]) => ({ t, j: -1, fb }))));
+   body().innerHTML = head() + `<div class="stepq">${st.q}</div><div class="ordl" id="ord">${items.map((o, k) => `<button class="opt" data-k="${k}"><span class="n">?</span>${esc(o.t)}</button>`).join('')}</div><div id="fbx"></div>`;
+   body().querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    const o = items[+b.dataset.k];
+    if (o.j === -1) { errs++; bad(); b.classList.add('bad'); b.disabled = true; b.querySelector('.n').textContent = '✘'; $('fbx').innerHTML = `<div class="fb no">✘ Ese paso NO corresponde: ${esc(o.fb)}</div>`; return; }
+    if (o.j === pos) { b.classList.add('good'); b.disabled = true; b.querySelector('.n').textContent = pos + 1; pos++; beep(700, .05);
+     if (pos === st.items.length) { const pts = Math.max(0, 100 - errs * 30); body().querySelectorAll('.ordl .opt').forEach(x => x.disabled = true); score += pts; good(); $('fbx').innerHTML = `<div class="fb ok">✔ Secuencia correcta <b>(+${pts})</b></div><button class="btn teal" id="nx">Continuar →</button>`; $('nx').addEventListener('click', next); }
+    } else { errs++; bad(); b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 500); $('fbx').innerHTML = `<div class="fb no">Ese no va en el paso ${pos + 1}. Piensa qué viene primero.</div>`; }
+   }));
+  } else if (st.type === 'zone') {
+   max += 100; let tries = 0;
+   const zs = st.zones.map((z, k) => `<rect class="zone" data-k="${k}" x="${z.a[0]}" y="${z.a[1]}" width="${z.a[2]}" height="${z.a[3]}" rx="8"/>`).join('');
+   body().innerHTML = head() + `<div class="stepq">${st.q}</div><div class="zonebox">${st.svg.replace('</svg>', zs + '</svg>')}</div><div id="fbx"></div>`;
+   body().querySelectorAll('.zone').forEach(r => r.addEventListener('click', () => {
+    const z = st.zones[+r.dataset.k];
+    if (z.ok) { const pts = tries === 0 ? 100 : tries === 1 ? 30 : 0; score += pts; good(); r.style.fill = '#2e9e5b88'; body().querySelectorAll('.zone').forEach(x => x.style.pointerEvents = 'none'); $('fbx').innerHTML = `<div class="fb ok">✔ ${esc(z.fb)} <b>(+${pts})</b></div><button class="btn teal" id="nx">Continuar →</button>`; $('nx').addEventListener('click', next); }
+    else { tries++; bad(); r.style.fill = '#c0392b66'; $('fbx').innerHTML = `<div class="fb no">✘ ${esc(z.fb)}</div>`; }
+   }));
+  } else if (st.type === 'rhythm') {
+   max += 100; let count = 0, times = [], inRange = 0, metro = null;
+   body().innerHTML = head() + `<div class="stepq">${esc(st.label)}: pulsa <b>ESPACIO</b> o toca el pecho al ritmo de 100–120 por minuto.</div>
+    <div class="row" style="justify-content:space-between"><div><div class="small">Compresiones</div><div class="big" id="rc">0/${st.n}</div></div><div><div class="small">Ritmo actual</div><div class="big" id="rb">—</div></div></div>
+    <div class="pad" id="pad">PRESIONA</div><div class="meter"><div id="rm"></div></div>
+    <label class="small"><input type="checkbox" id="met"> Ayuda: metrónomo a 110/min (la canción «Stayin' Alive» tiene ese ritmo)</label><div id="fbx"></div>`;
+   const press = () => {
+    if (count >= st.n) return;
+    const now = performance.now(); times.push(now); count++;
+    $('pad').classList.add('p'); setTimeout(() => $('pad') && $('pad').classList.remove('p'), 70);
+    beep(220, .04, 'square', .12);
+    if (times.length > 1) { const iv = now - times[times.length - 2]; const bpm = 60000 / iv; if (bpm >= 95 && bpm <= 125) inRange++; const rb = $('rb'); rb.textContent = Math.round(bpm); rb.style.color = bpm >= 100 && bpm <= 120 ? '#2e9e5b' : bpm >= 95 && bpm <= 125 ? '#d99a2b' : '#c0392b'; }
+    $('rc').textContent = `${count}/${st.n}`; $('rm').style.width = (count / st.n * 100) + '%';
+    if (count >= st.n) { const q = inRange / (st.n - 1); const pts = Math.round(30 + q * 70); score += pts; if (metro) clearInterval(metro);
+     $('fbx').innerHTML = `<div class="fb ${q > 0.6 ? 'ok' : 'no'}">${q > 0.6 ? '✔' : '⚠'} ${Math.round(q * 100)}% de tus compresiones estuvieron en ritmo. ${q > 0.6 ? '¡Buen trabajo!' : 'Recuerda: 100–120/min, ni muy lento ni muy rápido.'} <b>(+${pts})</b></div><button class="btn teal" id="nx">Continuar →</button>`; $('nx').addEventListener('click', next); }
+   };
+   $('pad').addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+   $('met').addEventListener('change', e => { if (e.target.checked) { initAudio(); metro = setInterval(() => beep(1400, .03, 'sine', .2), 545); } else clearInterval(metro); });
+   M_.key = e => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); } };
+   M_.cleanup = () => { if (metro) clearInterval(metro); };
+  } else if (st.type === 'hold') {
+   max += 100; let v = 0, holding = false, rel = 0, raf;
+   body().innerHTML = head() + `<div class="stepq">${esc(st.label)}: <b>mantén presionado ESPACIO</b> (o el botón) sin soltar hasta llenar la barra.</div><div class="pad" id="pad" style="background:radial-gradient(circle at 40% 35%,#f5f5f5,#b0bec5);color:#333">MANTENER</div><div class="meter"><div id="rm"></div></div><div id="fbx"></div>`;
+   let last = performance.now();
+   const loop = () => {
+    const now = performance.now(), dt = (now - last) / 1000; last = now;
+    if (holding) v += dt / st.secs; else if (v > 0 && v < 1) v = Math.max(0, v - dt * 0.35);
+    const rm = $('rm'); if (!rm) return;
+    rm.style.width = Math.min(100, v * 100) + '%';
+    if (v >= 1) { const pts = Math.max(30, 100 - rel * 15); score += pts; good(); $('pad').classList.remove('p'); $('fbx').innerHTML = `<div class="fb ok">✔ El sangrado disminuye. La presión directa, firme y continua es la primera medida. <b>(+${pts})</b></div><button class="btn teal" id="nx">Continuar →</button>`; $('nx').addEventListener('click', next); return; }
+    raf = requestAnimationFrame(loop);
+   };
+   raf = requestAnimationFrame(loop);
+   const down = () => { holding = true; $('pad').classList.add('p'); };
+   const up = () => { if (holding && v < 1 && v > 0.05) { rel++; $('fbx').innerHTML = '<div class="fb no">¡Soltaste! La presión debe ser continua.</div>'; } holding = false; $('pad') && $('pad').classList.remove('p'); };
+   $('pad').addEventListener('pointerdown', e => { e.preventDefault(); down(); }); $('pad').addEventListener('pointerup', up); $('pad').addEventListener('pointerleave', up);
+   M_.key = e => { if (e.code === 'Space') { e.preventDefault(); down(); } };
+   M_.keyUp = e => { if (e.code === 'Space') up(); };
+   M_.cleanup = () => cancelAnimationFrame(raf);
+  } else if (st.type === 'taps') {
+   max += 100; let c = 0;
+   body().innerHTML = head() + `<div class="stepq">${esc(st.label)}</div><div class="small">Pulsa ESPACIO o toca el botón, una vez por cada maniobra.</div><div class="big" id="rc">0/${st.n}</div><div class="pad" id="pad">${st.n} VECES</div><div id="fbx"></div>`;
+   const tap = () => { if (c >= st.n) return; c++; beep(300 + c * 60, .06, 'triangle', .2); $('rc').textContent = `${c}/${st.n}`; $('pad').classList.add('p'); setTimeout(() => $('pad') && $('pad').classList.remove('p'), 90);
+    if (c >= st.n) { score += 100; $('fbx').innerHTML = `<div class="fb ok">✔ ${st.n} maniobras completadas <b>(+100)</b></div><button class="btn teal" id="nx">Continuar →</button>`; $('nx').addEventListener('click', next); } };
+   $('pad').addEventListener('pointerdown', e => { e.preventDefault(); tap(); });
+   M_.key = e => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) tap(); } };
+  } else if (st.type === 'info') {
+   body().innerHTML = head() + `<div class="fb ok" style="font-size:15.5px">${st.text}</div><button class="btn teal" id="nx">Continuar →</button>`;
+   $('nx').addEventListener('click', next);
+  } else if (st.type === 'video') {
+   body().innerHTML = head() + `<span class="papbadge">VIDEO · ¿CÓMO SE LO DIRÍAS?</span><div class="stepq">${esc(st.q)}</div><div id="recbox"></div>`;
+   recorder($('recbox'), { estacion: s.id, contexto: `${s.name} · ${s.pap.who} (${s.pap.pop})`, consigna: st.q }, (ok, type) => { if (ok) { vid = type === 'video' ? 1 : 0.7; addScore(150, 'Video'); if (type === 'video') me.videos++; next(); } });
+  }
+ };
+ show();
+}
+
+function recordMed(s, keysDone, score, max) {
+ const m = me.stations[s.id] = me.stations[s.id] || {};
+ m.keys = m.keys || {}; keysDone.forEach(k => m.keys[k] = true);
+ m.med = (m.med || 0) + score; m.medMax = (m.medMax || 0) + max;
+}
+function missingKeys(s) { const m = me.stations[s.id] || {}; return Object.keys(s.steps).filter(k => !(m.keys && m.keys[k])); }
+function openProtocol(s, k) {
+ openModal('Primeros auxilios', s.name);
+ runSteps(s, s.steps[k], 'med', (score, max) => {
+  addScore(score, 'Primeros auxilios');
+  recordMed(s, [k], score, max);
+  if (stPhase(s.id).t === 'protocol' && stPhase(s.id).k === k) advance(s.id, null);
+  const isLast = s.phases[stPh(s.id)] && s.phases[stPh(s.id)].t === 'pap';
+  body().innerHTML = `<div class="fb ok" style="font-size:16px">✔ Parte de primeros auxilios completada: <b>${score}/${max}</b> puntos.</div><p style="margin:10px 0">${isLast ? 'Ahora viene lo más importante para ti como psicólogo/a: los <b>primeros auxilios psicológicos</b>.' : 'Continúa con la siguiente fase en el mapa.'}</p><div class="row">${isLast ? '<button class="btn" id="goPap">Iniciar PAP →</button>' : ''}<button class="btn sec" id="cl" style="color:#0e1620;border-color:#999">Volver al mapa</button></div>`;
+  $('cl').addEventListener('click', closeModal);
+  if (isLast) $('goPap').addEventListener('click', () => { closeModal(); setTimeout(() => openPAP(s), 50); });
+  saveResult('protocolo ' + s.id);
+ });
+}
+function openPAP(s) {
+ const miss = missingKeys(s);
+ if (miss.length) {
+  // Un compañero hizo la parte física/médica: cada estudiante igual demuestra el protocolo (para su nota)
+  openModal('Primeros auxilios · tu parte', s.name);
+  const steps = miss.flatMap(k => s.steps[k]);
+  body().innerHTML = `<div class="ctx">Tu equipo ya estabilizó la escena. Para tu calificación, demuestra tú también el protocolo de primeros auxilios y luego haz los PAP.</div><button class="btn" id="goMed">Empezar →</button>`;
+  $('goMed').addEventListener('click', () => runSteps(s, steps, 'med', (score, max) => { addScore(score, 'Primeros auxilios'); recordMed(s, miss, score, max); closeModal(); setTimeout(() => openPAP(s), 50); }));
+  return;
+ }
+ openModal('Primeros auxilios psicológicos', s.pap.who);
+ runSteps(s, s.pap.steps, 'pap', (score, max, vid) => {
+  addScore(score, 'PAP');
+  me.stations[s.id] = Object.assign(me.stations[s.id] || {}, { pap: true, papScore: score, papMax: max, video: vid });
+  const n = STATIONS.filter(x => myDone(x.id)).length;
+  const nt = calcNota();
+  body().innerHTML = `<div class="fb ok" style="font-size:16px">✔ Emergencia completada: <b>${s.name}</b><br>PAP: ${score}/${max} puntos.</div><p class="small">Llevas ${n} de ${STATIONS.length} emergencias. Tu nota parcial: <b>${nt.total.toFixed(2)} / 4,00</b>. Tu avance se envió al docente.</p><button class="btn teal" id="cl">Volver al mapa</button>`;
+  $('cl').addEventListener('click', closeModal);
+  saveResult('pap ' + s.id);
+  if (n === STATIONS.length) setTimeout(finale, 600);
+ });
+}
+
+/* ---------- Grabador de video ---------- */
+function recorder(box, meta, cb) {
+ let stream = null, rec = null, chunks = [], blob = null, tStart = 0, tick = null, mime = '';
+ const MAX = 60;
+ box.innerHTML = `<div class="rec">
+  <video id="rv" playsinline muted></video>
+  <div class="row" style="margin:10px 0;justify-content:space-between"><div class="timer" id="rt">0:00</div><div class="small">Máximo ${MAX} s</div></div>
+  <div class="row"><button class="btn teal" id="rCam">📷 Activar cámara</button><button class="btn red hidden" id="rRec">● Grabar</button><button class="btn hidden" id="rStop">■ Detener</button><button class="btn sec hidden" id="rAgain" style="color:#0e1620;border-color:#999">Volver a grabar</button><button class="btn hidden" id="rSend">Enviar al docente ✉</button></div>
+  <div id="rMsg" class="small" style="margin-top:8px"></div>
+  <details style="margin-top:12px"><summary class="small" style="cursor:pointer">¿No tienes cámara o micrófono? Escribe tu respuesta</summary>
+   <textarea id="rTxt" placeholder="Escribe exactamente lo que le dirías…"></textarea><button class="btn sec" id="rTxtSend" style="color:#0e1620;border-color:#999;margin-top:6px">Enviar texto</button></details></div>`;
+ const v = box.querySelector('#rv'), msg = t => box.querySelector('#rMsg').innerHTML = t;
+ const show = (...ids) => ['rCam', 'rRec', 'rStop', 'rAgain', 'rSend'].forEach(id => box.querySelector('#' + id).classList.toggle('hidden', !ids.includes(id)));
+ const stopStream = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
+ if (M_) { const prev = M_.cleanup; M_.cleanup = () => { if (prev) prev(); clearInterval(tick); try { if (rec && rec.state === 'recording') rec.stop(); } catch (e) { } stopStream(); }; }
+ box.querySelector('#rCam').addEventListener('click', async () => {
+  try {
+   stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 480 }, height: { ideal: 360 }, facingMode: 'user' }, audio: true });
+   v.srcObject = stream; v.muted = true; v.play(); show('rRec'); msg('Cámara lista. Pulsa «Grabar» cuando estés listo/a.');
+  } catch (e) { msg('<span style="color:#c0392b">No se pudo acceder a la cámara/micrófono. Revisa los permisos del navegador o escribe tu respuesta abajo.</span>'); }
+ });
+ box.querySelector('#rRec').addEventListener('click', () => {
+  chunks = []; mime = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+  try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 280000, audioBitsPerSecond: 48000 } : undefined); } catch (e) { msg('Tu navegador no permite grabar video. Usa Chrome o escribe tu respuesta.'); return; }
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => { blob = new Blob(chunks, { type: rec.mimeType || mime || 'video/webm' }); v.srcObject = null; v.src = URL.createObjectURL(blob); v.muted = false; v.controls = true; show('rAgain', 'rSend'); msg(`Revisa tu video (${(blob.size / 1048576).toFixed(1)} MB). Si te gusta, envíalo.`); };
+  rec.start(500); tStart = Date.now(); show('rStop'); msg('<b style="color:#c0392b">● Grabando…</b>');
+  tick = setInterval(() => { const s = Math.floor((Date.now() - tStart) / 1000); box.querySelector('#rt').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (s >= MAX) box.querySelector('#rStop').click(); }, 250);
+ });
+ box.querySelector('#rStop').addEventListener('click', () => { clearInterval(tick); if (rec && rec.state === 'recording') rec.stop(); });
+ box.querySelector('#rAgain').addEventListener('click', () => { blob = null; v.controls = false; v.src = ''; v.srcObject = stream; v.muted = true; v.play(); show('rRec'); box.querySelector('#rt').textContent = '0:00'; });
+ box.querySelector('#rSend').addEventListener('click', async () => {
+  if (!blob) return; const btn = box.querySelector('#rSend'); btn.disabled = true; msg('Enviando… no cierres esta ventana.');
+  try {
+   const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+   const dur = Math.round((Date.now() - tStart) / 1000);
+   const id = await dbPost('videos', Object.assign({ nombre: me.name, grupo: me.group, sala: me.room, personaje: me.char, mime: blob.type, kb: Math.round(blob.size / 1024), seg: dur, ts: Date.now() }, meta));
+   await dbPut('videodata/' + id, data);
+   stopStream(); msg('<b style="color:#2e9e5b">✔ Video enviado al docente.</b>'); good(); setTimeout(() => cb(true, 'video'), 700);
+  } catch (e) { btn.disabled = false; msg('<span style="color:#c0392b">No se pudo enviar (' + esc(e.message) + '). Revisa tu internet e intenta de nuevo, o escribe tu respuesta.</span>'); }
+ });
+ box.querySelector('#rTxtSend').addEventListener('click', async () => {
+  const t = box.querySelector('#rTxt').value.trim(); if (t.length < 40) { msg('<span style="color:#c0392b">Escribe al menos 40 caracteres: lo que le dirías palabra por palabra.</span>'); return; }
+  try { await dbPost('textos', Object.assign({ nombre: me.name, grupo: me.group, sala: me.room, texto: t.slice(0, 3000), ts: Date.now() }, meta)); stopStream(); msg('<b style="color:#2e9e5b">✔ Texto enviado al docente.</b>'); good(); setTimeout(() => cb(true, 'texto'), 600); }
+  catch (e) { msg('<span style="color:#c0392b">No se pudo enviar. Revisa tu conexión.</span>'); }
+ });
+}
+
+/* ---------- Quiz con minuto de lectura ---------- */
+const quizRead = {};
+function openQuiz(i) {
+ const q = QUIZ[i];
+ openModal('Sala de evaluación', 'Pregunta ' + (i + 1) + ' de ' + QUIZ.length);
+ if (me.quiz[i]) { body().innerHTML = `<div class="qread">${esc(q.q)}</div><div class="fb ${me.quiz[i].ok ? 'ok' : 'no'}">${me.quiz[i].ok ? '✔ Respondiste correctamente.' : '✘ Tu respuesta no fue correcta.'} ${esc(q.e)}</div>`; return; }
+ if (!quizRead[i]) quizRead[i] = Date.now();
+ const opts = shuffle(q.o.map((t, j) => ({ t, j })));
+ body().innerHTML = `<div class="small">Lee con calma. Las opciones aparecen cuando termine el minuto de lectura. Puedes cerrar y volver: el tiempo sigue corriendo.</div><div class="qread">${esc(q.q)}</div><div class="timer" id="qt"></div><div id="qo" class="hidden">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div><div id="fbx"></div>`;
+ const tk = () => { const left = 60 - Math.floor((Date.now() - quizRead[i]) / 1000); const el = $('qt'); if (!el) { clearInterval(iv); return; } if (left > 0) el.textContent = `⏱ ${left} s para responder`; else { el.textContent = 'Elige tu respuesta'; el.style.color = '#1f8f86'; $('qo').classList.remove('hidden'); clearInterval(iv); } };
+ const iv = setInterval(tk, 250); tk(); M_.cleanup = () => clearInterval(iv);
+ body().querySelectorAll('#qo .opt').forEach(b => b.addEventListener('click', () => {
+  const o = opts[+b.dataset.k], ok = o.j === q.a;
+  me.quiz[i] = { ok, r: o.t.slice(0, 80) };
+  body().querySelectorAll('#qo .opt').forEach((x, k) => { x.disabled = true; if (opts[k].j === q.a) x.classList.add('good'); });
+  if (!ok) b.classList.add('bad');
+  $('fbx').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? '✔ ¡Correcto! (+100)' : '✘ No es correcta.'} ${esc(q.e)}</div>`;
+  if (ok) { addScore(100, 'Quiz'); good(); } else bad();
+  podiums[i].scrM.color.set(ok ? 0x2e9e5b : 0xc0392b); podiums[i].scrM.emissive.set(ok ? 0x2e9e5b : 0xc0392b);
+  saveResult('quiz');
+ }));
+}
+
+/* ---------- Docente ---------- */
+function openTeacher() {
+ openModal('Puesto docente', 'Explícale al docente');
+ body().innerHTML = `<div class="ctx">«Hola, soy tu docente. Elige un paso de los PAP o una población y explícame con tus palabras cómo lo harías. Grábalo en video: lo reviso después.»</div>
+  <div class="stepq">¿Qué me quieres explicar?</div>${TEACH.map((t, k) => `<button class="opt" data-k="${k}"><b>${esc(t[0])}</b><br><span class="small">${esc(t[1])}</span></button>`).join('')}
+  <div class="fb ok" style="margin-top:12px"><b>Recuerda:</b> Observar · Escuchar · Conectar. La ayuda es la misma; cambia la forma según cada persona (OMS, 2012).</div>`;
+ body().querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+  const t = TEACH[+b.dataset.k];
+  body().innerHTML = `<span class="papbadge">EXPLICACIÓN AL DOCENTE</span><div class="stepq">${esc(t[0])}</div><div class="ctx">${esc(t[1])}</div><div id="recbox"></div>`;
+  recorder($('recbox'), { estacion: 'docente', contexto: 'Explicación al docente: ' + t[0], consigna: t[1] }, (ok, type) => { if (ok) { addScore(120, 'Explicación'); if (type === 'video') { me.videos++; me.teach = (me.teach || 0) + 1; } else toast('Para la nota de «Explicación al docente» se requiere video.'); body().innerHTML = `<div class="fb ok">✔ ¡Gracias! Tu explicación sobre <b>${esc(t[0])}</b> llegó al docente. (+120)</div><button class="btn teal" id="more">Explicar otro tema</button> <button class="btn sec" id="cl" style="color:#0e1620;border-color:#999">Volver</button>`; $('more').addEventListener('click', () => { closeModal(); openTeacher(); }); $('cl').addEventListener('click', closeModal); saveResult('docente'); } });
+ }));
+}
+
+function finale() {
+ openModal('Misión cumplida', '¡Atendiste las 9 emergencias!');
+ const qc = Object.values(me.quiz).filter(x => x.ok).length;
+ body().innerHTML = `<div class="big">${calcNota().total.toFixed(2)} <span style="font-size:22px">/ 4,00</span></div><p style="text-align:center">${me.score} puntos de juego</p>${notaHTML(calcNota())}<div class="fb ok">Emergencias: ${STATIONS.filter(x => myDone(x.id)).length}/9 · Quiz: ${qc}/${QUIZ.length} correctas · Videos: ${me.videos}</div><p>${Object.keys(me.quiz).length < QUIZ.length ? 'Aún te faltan preguntas en la <b>Sala de evaluación</b>.' : '¡Completaste todo!'} Puedes seguir ayudando a tu equipo o explicar más temas al docente.</p><p class="small" style="margin-top:10px"><b>Para llevar:</b> la ayuda es la misma; cambia la forma según cada persona.</p><button class="btn teal" id="cl" style="margin-top:10px">Seguir en el mapa</button>`;
+ $('cl').addEventListener('click', closeModal);
+ saveResult('final');
+}
+
+/* =========================================================
+   HUD
+   ========================================================= */
+let toastT = 0;
+function toast(t, color) { const el = $('toast'); el.textContent = t; el.style.borderColor = color || '#fff4'; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
+function addScore(n, why) { me.score += n; $('hScore').textContent = me.score; }
+/* ---------- CALIFICACIÓN SOBRE 4,00 (ponderada) ----------
+   Primeros auxilios físicos (9 emergencias) ........ 1,20
+   Primeros auxilios psicológicos (9 emergencias) ... 1,20
+   Videos «¿cómo se lo dirías?» (9) ................. 0,90
+   Quiz de la Sala de evaluación (10 preguntas) ..... 0,50
+   Explicación al docente (1 video) ................. 0,20
+   TOTAL ............................................ 4,00 */
+const PESOS = { med: 1.2, pap: 1.2, vid: 0.9, quiz: 0.5, doc: 0.2 };
+function calcNota() {
+ const n = STATIONS.length; let med = 0, pap = 0, vid = 0;
+ STATIONS.forEach(s => { const m = me.stations[s.id]; if (!m) return;
+  if (m.medMax && !missingKeys(s).length) med += (m.med / m.medMax) * PESOS.med / n;
+  if (m.pap && m.papMax) pap += (m.papScore / m.papMax) * PESOS.pap / n;
+  if (m.pap) vid += (m.video || 0) * PESOS.vid / n; });
+ const quiz = Object.values(me.quiz).filter(x => x.ok).length * PESOS.quiz / QUIZ.length;
+ const doc = me.teach > 0 ? PESOS.doc : 0;
+ const r2 = v => Math.round(v * 100) / 100;
+ const d = { med: r2(med), pap: r2(pap), vid: r2(vid), quiz: r2(quiz), doc: r2(doc) };
+ d.total = r2(d.med + d.pap + d.vid + d.quiz + d.doc);
+ return d;
+}
+function notaHTML(d) {
+ const row = (n, v, p) => `<tr><td>${n}</td><td style="text-align:right"><b>${v.toFixed(2)}</b> / ${p.toFixed(2)}</td></tr>`;
+ return `<table style="margin:10px 0">${row('Primeros auxilios (RCP, atragantamiento, hemorragia, rescate)', d.med, PESOS.med)}${row('Primeros auxilios psicológicos por población', d.pap, PESOS.pap)}${row('Videos «¿cómo se lo dirías?»', d.vid, PESOS.vid)}${row('Quiz · Sala de evaluación', d.quiz, PESOS.quiz)}${row('Explicación al docente', d.doc, PESOS.doc)}<tr style="background:#e9e4d8"><td><b>NOTA FINAL</b></td><td style="text-align:right;font-size:18px"><b>${d.total.toFixed(2)}</b> / 4,00</td></tr></table>`;
+}
+function updateHUD() {
+ const done = STATIONS.filter(s => myDone(s.id)).length;
+ $('hProg').textContent = `Emergencias ${done}/${STATIONS.length} · Quiz ${Object.keys(me.quiz).length}/${QUIZ.length}`;
+ const nt = calcNota();
+ $('hNota').innerHTML = nt.total.toFixed(2).replace('.', ',') + '<span style="font-size:14px;color:#aebdcb"> /4</span>';
+ $('stlist').innerHTML = '<b style="font-size:11px;letter-spacing:1px;color:#9fb1c2">EMERGENCIAS (Tab)</b>' + STATIONS.map(s => { const ph = stPhase(s.id); const col = myDone(s.id) ? '#2ecc71' : ph.t === 'pap' ? '#1abc9c' : '#e74c3c'; const st = myDone(s.id) ? 'Completada' : ph.t === 'pap' ? 'Falta tu PAP' : ph.t === 'protocol' ? 'Atender' : ph.t === 'wait' ? 'Esperando corte' : 'Acción física'; return `<div class="it"><span class="dot" style="background:${col}"></span><span style="flex:1">${s.icon} ${esc(s.name)}</span><span style="color:#9fb1c2">${st}</span></div>`; }).join('')
+  + `<div style="margin-top:8px;font-size:11px;letter-spacing:1px;color:#9fb1c2">MI NOTA (sobre 4,00)</div>`
+  + [['Primeros auxilios', nt.med, PESOS.med], ['PAP', nt.pap, PESOS.pap], ['Videos', nt.vid, PESOS.vid], ['Quiz', nt.quiz, PESOS.quiz], ['Explicación docente', nt.doc, PESOS.doc]].map(([n, v, p]) => `<div class="it"><span style="flex:1">${n}</span><span>${v.toFixed(2)} / ${p.toFixed(2)}</span></div>`).join('')
+  + `<div class="it"><b style="flex:1">Total</b><b style="color:#7fe0b0">${nt.total.toFixed(2)} / 4,00</b></div>`;
+ // equipo
+ const list = Object.entries(players).filter(([id, p]) => id !== me.id && p && Date.now() - p.t < 12000);
+ $('teamList').innerHTML = `<div>⭐ ${esc(me.name)} (tú) · ${me.score}</div>` + list.map(([id, p]) => `<div>👤 ${esc(p.n)} · ${p.s || 0}</div>`).join('') + (online ? '' : '<div class="small" style="color:#9fb1c2">Sin conexión a la sala</div>');
+}
+function objectiveText() {
+ // objetivo según estación más cercana pendiente
+ let best = null, bd = 1e9;
+ STATIONS.forEach(s => { if (myDone(s.id)) return; const d = Math.hypot(s.pos[0] - player.pos.x, s.pos[1] - player.pos.z); if (d < bd) { bd = d; best = s; } });
+ if (!best) return Object.keys(me.quiz).length < QUIZ.length ? '¡Emergencias listas! Ve a la Sala de evaluación (edificio azul, noroeste) a responder el quiz.' : '¡Todo completado! Ayuda a tu equipo o explica más temas al docente.';
+ const ph = stPhase(best.id);
+ if (bd > 18) return `Emergencia más cercana: ${best.icon} ${best.name} (${Math.round(bd)} m)`;
+ if (ph.t === 'drag' || ph.t === 'carry' || ph.t === 'fire' || ph.t === 'cones') return ph.msg || `${best.name}: completa la acción física.`;
+ if (ph.t === 'wait') { const left = Math.max(0, Math.ceil(ph.secs - (Date.now() - ((world.st[best.id] || {}).t || Date.now())) / 1000)); return `${ph.msg} (${left} s)`; }
+ if (ph.t === 'protocol') return `${best.name}: acércate a la persona y pulsa E para atender.`;
+ return `${best.name}: pulsa E para dar los primeros auxilios psicológicos a ${best.pap.who}.`;
+}
+const mm = $('minimap').getContext('2d');
+function drawMinimap() {
+ const S = 180, sc = S / 240, tx = x => (x + 120) * sc, tz = z => (z + 120) * sc;
+ mm.clearRect(0, 0, S, S); mm.fillStyle = '#2c3326'; mm.fillRect(0, 0, S, S);
+ mm.fillStyle = '#555b62'; mm.fillRect(0, tz(-7), S, 14 * sc); mm.fillRect(tx(-7), 0, 14 * sc, S);
+ mm.fillStyle = '#3f6b8a'; mm.fillRect(tx(-62), 0, 8 * sc, S);
+ mm.fillStyle = '#6d6f73'; colliders.forEach(c => { if (c.x2 - c.x1 > 3 && c.z2 - c.z1 > 3 && c.x2 - c.x1 < 30) mm.fillRect(tx(c.x1), tz(c.z1), (c.x2 - c.x1) * sc, (c.z2 - c.z1) * sc); });
+ mm.fillStyle = '#2f6fb3'; mm.fillRect(tx(QR.x - QR.w / 2), tz(QR.z - QR.d / 2), QR.w * sc, QR.d * sc);
+ mm.fillStyle = '#fff'; mm.font = 'bold 9px sans-serif'; mm.fillText('QUIZ', tx(QR.x) - 10, tz(QR.z) + 3);
+ mm.fillStyle = '#d99a2b'; mm.beginPath(); mm.arc(tx(TP.x), tz(TP.z), 4, 0, 7); mm.fill();
+ STATIONS.forEach(s => { mm.fillStyle = myDone(s.id) ? '#2ecc71' : stMedDone(s.id) ? '#1abc9c' : '#ff3b30'; mm.beginPath(); mm.arc(tx(s.pos[0]), tz(s.pos[1]), 4, 0, 7); mm.fill(); });
+ Object.entries(players).forEach(([id, p]) => { if (id === me.id || !p || Date.now() - p.t > 12000) return; mm.fillStyle = '#7fd3ff'; mm.beginPath(); mm.arc(tx(p.x), tz(p.z), 3, 0, 7); mm.fill(); });
+ mm.save(); mm.translate(tx(player.pos.x), tz(player.pos.z)); mm.rotate(-player.ry + Math.PI); mm.fillStyle = '#ffd400'; mm.beginPath(); mm.moveTo(0, -6); mm.lineTo(4, 4); mm.lineTo(-4, 4); mm.fill(); mm.restore();
+}
+
+/* =========================================================
+   REMOTOS
+   ========================================================= */
+const remotes = {};
+function syncRemotes(dt) {
+ const now = Date.now();
+ for (const id in players) {
+  const p = players[id]; if (id === me.id || !p) continue;
+  const alive = now - p.t < 12000;
+  let r = remotes[id];
+  if (!alive) { if (r) { scene.remove(r.h.g); delete remotes[id]; } continue; }
+  if (!r || r.c !== p.c) {
+   if (r) scene.remove(r.h.g);
+   const ch = CHARS.find(c => c.id === p.c) || CHARS[2];
+   const h = makeHuman(ch); scene.add(h.g); const l = label(p.n || 'Compañero', ch.n, '#7fd3ff'); l.position.y = 2.35; h.g.add(l);
+   h.g.position.set(p.x, 0, p.z); r = remotes[id] = { h, c: p.c, last: new THREE.Vector3(p.x, 0, p.z) };
+  }
+  const g = r.h.g; const target = new THREE.Vector3(p.x, 0, p.z);
+  const before = g.position.clone();
+  g.position.lerp(target, Math.min(1, dt * 10));
+  let dr = p.r - g.rotation.y; while (dr > Math.PI) dr -= Math.PI * 2; while (dr < -Math.PI) dr += Math.PI * 2; g.rotation.y += dr * Math.min(1, dt * 10);
+  const mv = before.distanceTo(g.position) / Math.max(dt, 0.001);
+  r.h.phase += mv * dt * 2.2;
+  poseHuman(r.h, p.a || (mv > 0.3 ? 'walk' : 'idle'), performance.now() / 1000, mv);
+ }
+}
+
+/* =========================================================
+   CICLO PRINCIPAL
+   ========================================================= */
+const clock = new THREE.Clock();
+let shakeT = 0, nextQuake = 120, quakeOk = false, nextBolt = 25, boltT = 0;
+const tmpV = new THREE.Vector3();
+function update(dt, t) {
+ const modalOpen = !$('modal').classList.contains('hidden');
+ // movimiento
+ let mx = 0, mz = 0;
+ if (!modalOpen) {
+  if (keys.w || keys.arrowup) mz -= 1; if (keys.s || keys.arrowdown) mz += 1;
+  if (keys.a || keys.arrowleft) mx -= 1; if (keys.d || keys.arrowright) mx += 1;
+  mx += joy.x; mz += joy.y;
+ }
+ const len = Math.hypot(mx, mz);
+ let speed = 0;
+ if (len > 0.1 && !player.crouch) {
+  mx /= Math.max(1, len); mz /= Math.max(1, len);
+  const run = keys.shift;
+  speed = held && held.kind === 'person' ? 2.3 : run ? 7 : 4.2;
+  const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
+  const vx = (mx * cos + mz * sin) * speed, vz = (-mx * sin + mz * cos) * speed;
+  player.pos.x += vx * dt; player.pos.z += vz * dt;
+  collide(player.pos);
+  const target = Math.atan2(vx, vz);
+  let d = target - player.ry; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+  player.ry += d * Math.min(1, dt * 12);
+  player.avatar.phase += dt * speed * 2.2;
+ }
+ grabAnim = Math.max(0, grabAnim - dt);
+ player.anim = player.crouch ? 'crouch' : held ? (speed > 0 ? 'grabwalk' : 'grab') : grabAnim > 0 ? 'grab' : speed > 5 ? 'run' : speed > 0 ? 'walk' : 'idle';
+ const A = player.avatar; A.g.position.copy(player.pos); A.g.rotation.y = player.ry;
+ poseHuman(A, player.anim, t);
+ // objetos sostenidos (míos y de otros)
+ const handPos = (g, ry) => tmpV.set(g.x + Math.sin(ry) * 0.85, 0, g.z + Math.cos(ry) * 0.85);
+ for (const id in grabs) {
+  const gb = grabs[id]; const o = world.objs && world.objs[id];
+  if (held === gb) {
+   const hp = handPos(player.pos, player.ry);
+   const wob = Math.sin(t * 7) * 0.06;
+   if (gb.kind === 'person') { gb.obj.position.lerp(tmpV.set(player.pos.x + Math.sin(player.ry) * 1.1, 0, player.pos.z + Math.cos(player.ry) * 1.1), Math.min(1, dt * 8)); gb.obj.rotation.y = player.ry + Math.PI + wob; }
+   else { gb.obj.position.lerp(tmpV.set(hp.x + wob, 1.05 + Math.sin(t * 5) * 0.05, hp.z), Math.min(1, dt * 14)); if (id !== 'aro') gb.obj.rotation.y = player.ry; }
+   if (Math.random() < 0.05) setWorld('objs/' + id, { by: me.id, x: +gb.obj.position.x.toFixed(2), z: +gb.obj.position.z.toFixed(2) });
+  } else if (o && o.by && o.by !== me.id && players[o.by] && remotes[o.by]) {
+   const rg = remotes[o.by].h.g;
+   if (gb.kind === 'person') { gb.obj.position.lerp(tmpV.set(rg.position.x + Math.sin(rg.rotation.y) * 1.1, 0, rg.position.z + Math.cos(rg.rotation.y) * 1.1), Math.min(1, dt * 8)); gb.h.pose = 'dragged'; gb.obj.rotation.y = rg.rotation.y + Math.PI; }
+   else gb.obj.position.lerp(tmpV.set(rg.position.x + Math.sin(rg.rotation.y) * 0.85, 1.05, rg.position.z + Math.cos(rg.rotation.y) * 0.85), Math.min(1, dt * 12));
+  } else if (o && !o.by) {
+   const cIdx = world.cones && world.cones[id];
+   if (cIdx != null) gb.obj.position.set(CONE_SPOTS[cIdx][0], 0, CONE_SPOTS[cIdx][1]);
+   else gb.obj.position.lerp(tmpV.set(o.x, gb.baseY, o.z), Math.min(1, dt * 10));
+   if (gb.kind === 'person') gb.h.pose = gb.rest;
+  }
+ }
+ // estado visual por estación
+ const fuegoPh = stPhase('fuego').t;
+ if (stPh('fuego') >= 1 && grabs.kevin && !held) { N.kevin.pose = 'sit'; }
+ const fireHP = fuegoPh === 'fire' || fuegoPh === 'drag' ? (world.fire ?? 100) : 0;
+ fireGroup.visible = fireHP > 0;
+ if (fireGroup.visible) {
+  const k = fireHP / 100;
+  fireSprites.forEach((s, i) => { const u = (t * 1.4 + s.userData.o) % 1; s.position.set(Math.sin(s.userData.o * 7) * 0.5 * k, u * 2.2 * k + 0.3, Math.cos(s.userData.o * 5) * 0.4 * k); const sz = (1 - u) * 1.5 * k + 0.2; s.scale.set(sz, sz * 1.3, 1); s.material.opacity = (1 - u) * 0.9; });
+  smokeSprites.forEach(s => { const u = (t * 0.25 + s.userData.o) % 1; s.position.set(Math.sin(s.userData.o * 3) * 0.6 + u * 1.5, 1.5 + u * 7, Math.cos(s.userData.o * 4) * 0.5); const sz = 1 + u * 4; s.scale.set(sz, sz, 1); s.material.opacity = (1 - u) * 0.45 * Math.max(0.3, k); });
+  fireLight.intensity = (18 + Math.sin(t * 23) * 5 + Math.sin(t * 13) * 4) * k;
+ }
+ // extintor
+ const sprayOn = held && held.kind === 'ext' && (spraying || (keys.e && nearFire())) && !modalOpen;
+ foam.visible = !!sprayOn;
+ if (sprayOn) {
+  const p = foam.geometry.attributes.position; const sx = held.obj.position.x, sz = held.obj.position.z, sy = 1.0;
+  const dir = new THREE.Vector3(Math.sin(player.ry), -0.25, Math.cos(player.ry));
+  foamData.forEach((f, i) => { f.t += dt * 1.8 * f.sp; if (f.t > 1) f.t -= 1; const d = f.t * 4; p.setXYZ(i, sx + dir.x * d + f.off.x * d * 2, Math.max(0.05, sy + dir.y * d + f.off.y * d), sz + dir.z * d + f.off.z * d * 2); });
+  p.needsUpdate = true;
+  if (fuegoPh === 'fire') {
+   const fx = fireGroup.position.x - player.pos.x, fz = fireGroup.position.z - player.pos.z, d = Math.hypot(fx, fz);
+   const facing = (fx * Math.sin(player.ry) + fz * Math.cos(player.ry)) / Math.max(d, 0.01);
+   if (d < 4.5 && d > 1 && facing > 0.8) {
+    world.fire = Math.max(0, (world.fire ?? 100) - dt * 14);
+    if (Math.random() < 0.08) setWorld('fire', +world.fire.toFixed(1));
+    if (world.fire <= 0) { setWorld('fire', 0); advance('fuego', '¡Fuego apagado! Ahora atiende a Kevin (E).'); addScore(100, 'Extintor'); release(); }
+   }
+  }
+ }
+ // perro: chispas
+ const perroPh = stPh('perro'); const live = perroPh <= 2 && stPhase('perro').t !== 'protocol' || perroPh < 2;
+ const sparkOn = stPh('perro') < 3;
+ sparks.visible = sparkOn; sparkLight.intensity = sparkOn && Math.random() < 0.3 ? rnd(3, 12) : 0;
+ if (sparkOn) { const sp = sparks.geometry.attributes.position; for (let i = 0; i < 60; i++) { sp.setXYZ(i, -22 + rnd(-0.4, 0.4), 0.1 + Math.random() * 0.6, -33.3 + rnd(-0.4, 0.4)); } sp.needsUpdate = true; }
+ dog.rotation.z = Math.PI / 2 + (myDone('perro') || stPh('perro') >= 4 ? 0 : Math.sin(t * 20) * 0.02);
+ // wait phases → auto-avanzar
+ STATIONS.forEach(s => { const ph = stPhase(s.id); if (ph.t === 'wait') { const t0 = (world.st[s.id] || {}).t || 0; if (t0 && Date.now() - t0 > ph.secs * 1000) { if (!s._adv || Date.now() - s._adv > 3000) { s._adv = Date.now(); advance(s.id, '⚡ Energía cortada. Ya puedes acercarte a Toby (E).'); } } } });
+ // ahogado
+ if (stPh('ahogado') >= 1) { N.andres.g.position.lerp(tmpV.set(-52.3, 0.15, -23.5), Math.min(1, dt * 2)); N.andres.pose = 'lying'; } else N.andres.pose = 'swim';
+ // personas que se calman
+ if (stMedDone('rcp')) { N.marta.pose = 'idle'; }
+ if (stPh('nino') >= 1) { N.mateo.pose = 'cry'; N.carmen.pose = 'idle'; }
+ if (stPh('bebe') >= 1) N.nadege.pose = 'holdbaby';
+ if (stPh('ahogado') >= 2) N.valeria.pose = 'cry';
+ // saqueadores
+ const lootDone = stPh('saqueo') >= 1;
+ looters.forEach((h, i) => {
+  if (lootDone) { const tgt = tmpV.set(80 + i * 3, 0, -6 - i * 2); const d = h.g.position.distanceTo(tgt); if (d > 0.5) { h.g.position.lerp(tgt, Math.min(1, dt * 0.25)); h.g.lookAt(tgt.x, 0, tgt.z); h.phase += dt * 8; h.pose = 'walk'; } else { h.g.visible = false; } }
+  else { h.dir += rnd(-1, 1) * dt; const np = h.g.position.clone().add(new THREE.Vector3(Math.sin(h.dir), 0, Math.cos(h.dir)).multiplyScalar(dt * 1.3)); if (np.distanceTo(h.home) < 3.5) { h.g.position.copy(np); h.g.rotation.y = h.dir; } else h.dir += Math.PI; h.phase += dt * 6; h.pose = 'loot'; }
+ });
+ boxes.forEach((b, i) => { b.visible = !lootDone || i % 2 === 0; });
+ // multitud
+ const crowdDone = stPh('multitud') >= 2;
+ crowd.forEach(h => { if (crowdDone) { const d = h.g.position.distanceTo(h.away); if (d > 0.4) { h.g.position.lerp(h.away, Math.min(1, dt * 0.5)); h.phase += dt * 7; h.pose = 'walk'; h.g.lookAt(h.away.x, 0, h.away.z); } else { h.pose = 'idle'; } } });
+ coneMarks.forEach((m, i) => { m.visible = stPhase('multitud').t === 'cones' && !Object.values(world.cones || {}).includes(i); m.material.opacity = 0.5 + Math.sin(t * 4) * 0.3; });
+ // zonas de arrastre visibles
+ STATIONS.forEach(s => { s.phases.forEach(p => { const m = zoneMeshes[s.id + p.t]; if (m) { m.visible = stPhase(s.id) === p; m.material.opacity = 0.5 + Math.sin(t * 4) * 0.3; } }); });
+ // balizas
+ STATIONS.forEach(s => { const b = beacons[s.id]; const col = myDone(s.id) ? 0x2ecc71 : stMedDone(s.id) ? 0x1abc9c : 0xff3b30; b.b.material.color.setHex(col); b.b.material.opacity = 0.12 + Math.sin(t * 3 + s.pos[0]) * 0.05; b.ic.position.y = 4.2 + Math.sin(t * 2 + s.pos[1]) * 0.15; });
+ // NPCs
+ npcs.forEach(h => poseHuman(h, h.pose, t, 1));
+ // etiquetas visibles según distancia
+ npcs.forEach(h => { if (h.lbl) h.lbl.visible = h.g.position.distanceTo(player.pos) < 22; });
+ // luces de emergencia
+ const fl = Math.sin(t * 12) > 0;
+ flashers.forEach(f => { f.lr.material.emissiveIntensity = fl ? 4 : 0.2; f.lb.material.emissiveIntensity = fl ? 0.2 : 4; });
+ sirenLights[0].position.set(14, 3, 14.5); sirenLights[1].position.set(14, 3, 14.5); sirenLights[0].intensity = fl ? 14 : 0; sirenLights[1].intensity = fl ? 0 : 14;
+ // agua
+ const wp = waterPos.array; for (let i = 0; i < wp.length; i += 3) { wp[i + 2] = waterBase[i + 2] + Math.sin(waterBase[i + 1] * 0.4 + t * 3) * 0.06 + Math.sin(waterBase[i] * 2 + t * 2) * 0.03; } waterPos.needsUpdate = true;
+ // lluvia
+ if (rain) { const rp = rain.geometry.attributes.position.array; for (let i = 0; i < RAIN_N; i++) { const o = i * 6; rp[o + 1] -= dt * 22; rp[o + 4] -= dt * 22; if (rp[o + 4] < 0) { const x = player.pos.x + rnd(-40, 40), z = player.pos.z + rnd(-40, 40), y = rnd(20, 30); rp[o] = x; rp[o + 1] = y; rp[o + 2] = z; rp[o + 3] = x + 0.05; rp[o + 4] = y - 0.55; rp[o + 5] = z; } } rain.geometry.attributes.position.needsUpdate = true; }
+ // rayos
+ nextBolt -= dt; if (nextBolt < 0) { nextBolt = rnd(25, 60); boltT = 0.35; setTimeout(thunder, rnd(400, 1500)); }
+ if (boltT > 0) { boltT -= dt; $('flash').style.opacity = boltT > 0.25 || (boltT > 0.1 && boltT < 0.17) ? 0.55 : 0; hemi.intensity = boltT > 0 ? 3 : 1.1; } else { $('flash').style.opacity = 0; hemi.intensity = 1.1; }
+ // réplicas (no durante modales)
+ if (!modalOpen) nextQuake -= dt;
+ if (nextQuake < 0) { nextQuake = rnd(140, 220); shakeT = 4; quakeOk = false; toast('¡RÉPLICA! Agáchate, cúbrete y sujétate: mantén C', '#e74c3c'); beep(90, 1.2, 'sawtooth', .2); }
+ if (shakeT > 0) { shakeT -= dt; $('shake').style.opacity = 0.7; if (player.crouch && !quakeOk) { quakeOk = true; addScore(30, 'Réplica'); toast('✔ Bien: agáchate, cúbrete y sujétate (+30)', '#2e9e5b'); } if (shakeT <= 0) { $('shake').style.opacity = 0; if (!quakeOk) toast('La próxima réplica, pulsa C para protegerte'); } }
+ // cámara
+ const tgt = player.pos.clone().add(new THREE.Vector3(0, 1.6, 0));
+ const cx = tgt.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist, cz = tgt.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist, cy = tgt.y + Math.sin(camPitch) * camDist;
+ camera.position.lerp(tmpV.set(cx, Math.max(0.6, cy), cz), Math.min(1, dt * 8));
+ if (shakeT > 0) camera.position.add(new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(0.12));
+ camera.lookAt(tgt);
+ sun.position.copy(player.pos).add(sunDir.clone().multiplyScalar(80)); sun.target.position.copy(player.pos);
+ // interacción cercana
+ curInter = null; let bd = 1e9;
+ if (!modalOpen) interactables().forEach(it => { const d = Math.hypot(it.p.x - player.pos.x, it.p.z - player.pos.z); if (d < it.r && d < bd) { bd = d; curInter = it; } });
+ const g = !held && !modalOpen ? nearestGrab() : null;
+ const pr = $('prompt');
+ if (held && held.kind === 'ext' && nearFire()) { pr.innerHTML = '<kbd>E</kbd> mantener para rociar · <kbd>F</kbd> soltar'; pr.classList.remove('hidden'); }
+ else if (held && curInter) { pr.innerHTML = `<kbd>E</kbd>${esc(curInter.txt)} · <kbd>F</kbd> soltar`; pr.classList.remove('hidden'); }
+ else if (held) { pr.innerHTML = '<kbd>F</kbd> soltar'; pr.classList.remove('hidden'); }
+ else if (curInter) { pr.innerHTML = `<kbd>E</kbd>${esc(curInter.txt)}`; pr.classList.remove('hidden'); }
+ else if (g) { pr.innerHTML = `<kbd>F</kbd>Agarrar ${g.kind === 'person' ? 'a la persona' : g.kind === 'ext' ? 'el extintor' : g.id === 'aro' ? 'el salvavidas' : 'el cono'}`; pr.classList.remove('hidden'); }
+ else pr.classList.add('hidden');
+}
+let hudT = 0;
+function loop() {
+ requestAnimationFrame(loop);
+ const dt = Math.min(0.05, clock.getDelta()), t = clock.elapsedTime;
+ if (playing) {
+  update(dt, t); syncRemotes(dt); sendMe();
+  hudT -= dt; if (hudT < 0) { hudT = 0.4; updateHUD(); $('objective').textContent = objectiveText(); drawMinimap(); }
+ } else { camYaw += dt * 0.05; camera.position.set(Math.sin(camYaw) * 40, 14, Math.cos(camYaw) * 40 + 5); camera.lookAt(0, 2, 0); }
+ renderer.render(scene, camera);
+}
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+function applyQuality(q) {
+ quality = q;
+ renderer.setPixelRatio(q === 'high' ? Math.min(2, devicePixelRatio) : q === 'med' ? Math.min(1.25, devicePixelRatio) : 0.8);
+ renderer.shadowMap.enabled = q !== 'low';
+ sun.shadow.mapSize.set(q === 'high' ? 4096 : 2048, q === 'high' ? 4096 : 2048);
+ buildRain(q === 'high' ? 4000 : q === 'med' ? 2200 : 900);
+ scene.traverse(o => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => m.needsUpdate = true); } });
+}
+
+/* =========================================================
+   INICIO: selección de personaje con vista previa 3D
+   ========================================================= */
+const pv = $('preview'); const pr = new THREE.WebGLRenderer({ canvas: pv, antialias: true, alpha: true });
+pr.outputColorSpace = THREE.SRGBColorSpace; pr.toneMapping = THREE.ACESFilmicToneMapping; pr.toneMappingExposure = 0.9;
+const ps = new THREE.Scene(); ps.environment = scene.environment;
+ps.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.4)); const pdl = new THREE.DirectionalLight(0xffffff, 2); pdl.position.set(2, 4, 3); ps.add(pdl);
+const pc = new THREE.PerspectiveCamera(30, 2, 0.1, 50); pc.position.set(0, 1.3, 5.2); pc.lookAt(0, 1.0, 0);
+let pvH = null;
+function setPreview(id) {
+ if (pvH) ps.remove(pvH.g);
+ pvH = makeHuman(CHARS.find(c => c.id === id)); ps.add(pvH.g);
+}
+function renderChars() {
+ $('chars').innerHTML = CHARS.map(c => `<div class="chr ${c.id === selChar ? 'sel' : ''}" data-id="${c.id}"><div class="sw" style="background:${c.sw}"></div>${c.n}</div>`).join('');
+ $('chars').querySelectorAll('.chr').forEach(el => el.addEventListener('click', () => { selChar = el.dataset.id; renderChars(); setPreview(selChar); }));
+}
+renderChars(); setPreview(selChar);
+function pvLoop() { if (!$('start').classList.contains('hidden')) { const w = pv.clientWidth, h = pv.clientHeight; if (pv.width !== w || pv.height !== h) { pr.setSize(w, h, false); pc.aspect = w / h; pc.updateProjectionMatrix(); } if (pvH) { pvH.g.rotation.y += 0.01; poseHuman(pvH, 'idle', performance.now() / 1000); } pr.render(ps, pc); } requestAnimationFrame(pvLoop); }
+pvLoop();
+try { const saved = JSON.parse(localStorage.getItem('rescatePAP') || '{}'); if (saved.n) $('inName').value = saved.n; if (saved.g) $('inGroup').value = saved.g; if (saved.r) $('inRoom').value = saved.r; if (saved.c) { selChar = saved.c; renderChars(); setPreview(selChar); } } catch (e) { }
+
+$('btnHow').addEventListener('click', () => $('howto').classList.toggle('hidden'));
+$('btnPlay').addEventListener('click', () => {
+ const n = $('inName').value.trim(), g = $('inGroup').value.trim(), r = ($('inRoom').value.trim() || 'BRIGADA-1').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+ if (n.length < 5 || !n.includes(' ')) { alert('Escribe tu nombre y apellido.'); return; }
+ if (!g) { alert('Escribe tu grupo o paralelo.'); return; }
+ try { localStorage.setItem('rescatePAP', JSON.stringify({ n, g, r, c: selChar })); } catch (e) { }
+ initAudio();
+ Object.assign(me, { name: n, group: g, room: r, char: selChar, id: 'p' + Math.random().toString(36).slice(2, 10), startTs: Date.now() });
+ try { const pg = JSON.parse(localStorage.getItem('rescatePAP_prog_' + (n + '|' + g).toLowerCase()) || 'null'); if (pg) { Object.assign(me, pg); $('hScore').textContent = me.score; podiums.forEach(p => { const q = me.quiz[p.i]; if (q) { p.scrM.color.set(q.ok ? 0x2e9e5b : 0xc0392b); p.scrM.emissive.set(q.ok ? 0x2e9e5b : 0xc0392b); } }); } } catch (e) { }
+ applyQuality($('inQual').value);
+ buildPlayerAvatar();
+ player.pos.set(rnd(-2, 2), 0, 20); player.ry = Math.PI; camYaw = 0;
+ $('hName').textContent = `${n} · ${CHARS.find(c => c.id === selChar).n}`;
+ $('start').classList.add('hidden'); $('hud').classList.remove('hidden');
+ if (isTouch) $('touch').classList.remove('hidden');
+ playing = true; connect(); setTimeout(() => sendMe(true), 800);
+ setInterval(() => sendMe(true), 4000);
+ toast('Sismo 6,8 y lluvias intensas. ¡Las columnas rojas son emergencias!', '#d99a2b');
+});
+
+/* =========================================================
+   PANEL DOCENTE
+   ========================================================= */
+let tok = null, tpData = {}, tpTab = 'videos';
+$('btnTeacher').addEventListener('click', () => { $('tpanel').classList.remove('hidden'); tpRender(); });
+$('tpClose').addEventListener('click', () => { $('tpanel').classList.add('hidden'); });
+function apiKey() { return FIREBASE_API_KEY || localStorage.getItem('juegosUPSkey') || ''; }
+function tpRender() {
+ const b = $('tpBody');
+ if (!tok) {
+  b.innerHTML = `<div class="tp-login"><h3 style="margin-bottom:10px">Ingreso docente</h3>
+   <label class="small">Correo</label><input id="tpE" value="bpalma@ups.edu.ec">
+   <label class="small">Contraseña</label><input id="tpP" type="password">
+   <label class="small">apiKey de Firebase (app «Juegos UPS») — se guarda en este navegador</label><input id="tpK" value="${esc(apiKey())}" placeholder="AIza…">
+   <button class="btn teal" id="tpGo">Entrar</button><div id="tpM" class="small" style="margin-top:10px"></div></div>`;
+  $('tpGo').addEventListener('click', async () => {
+   const k = $('tpK').value.trim(); if (k) localStorage.setItem('juegosUPSkey', k);
+   $('tpM').textContent = 'Verificando…';
+   try {
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(k)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('tpE').value.trim(), password: $('tpP').value, returnSecureToken: true }) });
+    const j = await r.json(); if (!j.idToken) throw new Error((j.error && j.error.message) || 'error');
+    tok = j.idToken; tpLoad();
+   } catch (e) { $('tpM').innerHTML = '<span style="color:#c0392b">No se pudo ingresar: ' + esc(e.message) + '</span>'; }
+  });
+  return;
+ }
+ const rows = o => Object.entries(o || {}).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+ let html = `<div class="tabs">${[['videos', 'Videos'], ['textos', 'Respuestas escritas'], ['resultados', 'Resultados'], ['salas', 'Salas en vivo']].map(([k, n]) => `<button data-t="${k}" class="${tpTab === k ? 'on' : ''}">${n}</button>`).join('')}<button id="tpRef">↻ Actualizar</button><button id="tpCsv">⬇ CSV resultados</button></div>`;
+ if (tpTab === 'videos') {
+  const v = rows(tpData.videos);
+  html += `<p class="small" style="margin-bottom:8px">${v.length} videos. Pulsa «Ver» para cargar y reproducir.</p><table><tr><th>Fecha</th><th>Estudiante</th><th>Grupo</th><th>Contexto</th><th>Dur.</th><th></th></tr>${v.map(([id, x]) => `<tr><td>${new Date(x.ts).toLocaleString('es-EC')}</td><td><b>${esc(x.nombre)}</b><br><span class="small">${esc(x.personaje || '')} · sala ${esc(x.sala || '')}</span></td><td>${esc(x.grupo)}</td><td>${esc(x.contexto)}<br><span class="small">${esc(x.consigna || '')}</span></td><td>${x.seg || '?'} s<br><span class="small">${x.kb || '?'} KB</span></td><td><button class="btn teal" data-v="${id}" style="padding:6px 10px;font-size:13px">▶ Ver</button> <button class="btn red" data-dv="${id}" style="padding:6px 10px;font-size:13px">🗑</button><div class="vbox" id="vb_${id}"></div></td></tr>`).join('')}</table>`;
+ } else if (tpTab === 'textos') {
+  const v = rows(tpData.textos);
+  html += `<table><tr><th>Fecha</th><th>Estudiante</th><th>Contexto</th><th>Texto</th><th></th></tr>${v.map(([id, x]) => `<tr><td>${new Date(x.ts).toLocaleString('es-EC')}</td><td><b>${esc(x.nombre)}</b><br><span class="small">${esc(x.grupo)}</span></td><td>${esc(x.contexto)}</td><td style="max-width:420px">${esc(x.texto)}</td><td><button class="btn red" data-dt="${id}" style="padding:6px 10px;font-size:13px">🗑</button></td></tr>`).join('')}</table>`;
+ } else if (tpTab === 'resultados') {
+  const last = {}; rows(tpData.resultados).forEach(([id, x]) => { const k = (x.nombre || '').toLowerCase() + '|' + (x.grupo || ''); if (!last[k]) last[k] = x; });
+  const L = Object.values(last).sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
+  html += `<p class="small" style="margin-bottom:8px">Último registro de cada estudiante (${L.length}).</p><table><tr><th>Estudiante</th><th>Grupo</th><th>Nota /4</th><th>P. aux. /1,2</th><th>PAP /1,2</th><th>Videos /0,9</th><th>Quiz /0,5</th><th>Docente /0,2</th><th>Puntaje</th><th>Emergencias</th><th>Quiz</th><th>Videos</th><th>Min</th><th>Actualizado</th></tr>${L.map(x => { const d = x.desglose || {}; const f = v => (v || 0).toFixed(2); return `<tr><td><b>${esc(x.nombre)}</b></td><td>${esc(x.grupo)}</td><td style="font-size:15px"><b>${f(x.nota)}</b></td><td>${f(d.med)}</td><td>${f(d.pap)}</td><td>${f(d.vid)}</td><td>${f(d.quiz)}</td><td>${f(d.doc)}</td><td>${x.puntaje}</td><td>${x.emergencias}/9</td><td>${x.quizCorrectas}/${x.quizRespondidas} (de 10)</td><td>${x.videos}</td><td>${x.minutos}</td><td>${new Date(x.ts).toLocaleString('es-EC')}</td></tr>`; }).join('')}</table>`;
+ } else {
+  html += `<div id="salas">Cargando…</div>`;
+ }
+ b.innerHTML = html;
+ b.querySelectorAll('.tabs [data-t]').forEach(x => x.addEventListener('click', () => { tpTab = x.dataset.t; tpRender(); }));
+ $('tpRef').addEventListener('click', tpLoad);
+ $('tpCsv').addEventListener('click', tpCsv);
+ b.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', async () => {
+  const id = x.dataset.v, box = $('vb_' + id); box.innerHTML = '<span class="small">Cargando video…</span>';
+  try { const r = await fetch(`${DB}/apps/${APP}/videodata/${id}.json?auth=${tok}`); const d = await r.json(); if (!d) throw new Error('sin datos'); box.innerHTML = `<video controls src="${d}"></video><br><a class="small" href="${d}" download="${esc((tpData.videos[id].nombre || 'video').replace(/\s+/g, '_'))}_${id}.webm">Descargar</a>`; }
+  catch (e) { box.innerHTML = '<span class="small" style="color:#c0392b">No se pudo cargar: ' + esc(e.message) + '</span>'; }
+ }));
+ b.querySelectorAll('[data-dv]').forEach(x => x.addEventListener('click', async () => { if (!confirm('¿Eliminar este video?')) return; const id = x.dataset.dv; await fetch(`${DB}/apps/${APP}/videos/${id}.json?auth=${tok}`, { method: 'DELETE' }); await fetch(`${DB}/apps/${APP}/videodata/${id}.json?auth=${tok}`, { method: 'DELETE' }); tpLoad(); }));
+ b.querySelectorAll('[data-dt]').forEach(x => x.addEventListener('click', async () => { if (!confirm('¿Eliminar esta respuesta?')) return; await fetch(`${DB}/apps/${APP}/textos/${x.dataset.dt}.json?auth=${tok}`, { method: 'DELETE' }); tpLoad(); }));
+ if (tpTab === 'salas') fetch(`${DB}/multi/${APP}.json?shallow=false`).then(r => r.json()).then(d => {
+  const now = Date.now(); const el = $('salas'); if (!el) return;
+  el.innerHTML = Object.entries(d || {}).map(([s, v]) => { const ps = Object.values(v.players || {}).filter(p => now - p.t < 15000); const st = v.world && v.world.st ? Object.keys(v.world.st).length : 0; return `<div style="background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:8px"><b>Sala ${esc(s)}</b> · ${ps.length} conectados · ${st} emergencias con avance<br><span class="small">${ps.map(p => esc(p.n) + ' (' + p.s + ')').join(', ') || 'nadie conectado ahora'}</span> <button class="btn red" data-room="${esc(s)}" style="padding:4px 10px;font-size:12px;margin-left:8px">Reiniciar sala</button></div>`; }).join('') || 'No hay salas.';
+  el.querySelectorAll('[data-room]').forEach(x => x.addEventListener('click', async () => { if (!confirm('¿Reiniciar el mundo de la sala ' + x.dataset.room + '?')) return; await fetch(`${DB}/multi/${APP}/${encodeURIComponent(x.dataset.room)}.json`, { method: 'DELETE' }); tpRender(); }));
+ }).catch(() => { const el = $('salas'); if (el) el.textContent = 'No se pudieron leer las salas (revisa la regla "multi").'; });
+}
+async function tpLoad() {
+ const get = async p => { const r = await fetch(`${DB}/apps/${APP}/${p}.json?auth=${tok}`); if (r.status === 401) { tok = null; throw new Error('Sesión vencida'); } return r.json(); };
+ try { const [videos, textos, resultados] = await Promise.all([get('videos'), get('textos'), get('resultados')]); tpData = { videos: videos || {}, textos: textos || {}, resultados: resultados || {} }; }
+ catch (e) { alert(e.message); }
+ tpRender();
+}
+function tpCsv() {
+ const last = {}; Object.values(tpData.resultados || {}).sort((a, b) => b.ts - a.ts).forEach(x => { const k = (x.nombre || '').toLowerCase() + '|' + (x.grupo || ''); if (!last[k]) last[k] = x; });
+ const head = ['Nombre', 'Grupo', 'Nota_sobre_4', 'PrimerosAux_1.2', 'PAP_1.2', 'Videos_0.9', 'Quiz_0.5', 'Docente_0.2', 'Puntaje', 'Emergencias', 'QuizCorrectas', 'QuizRespondidas', 'Videos', 'Minutos', ...STATIONS.map(s => s.id + '_PAP'), 'Fecha'];
+ const dec = v => (v || 0).toFixed(2).replace('.', ',');
+ const lines = [head.join(';')].concat(Object.values(last).map(x => [x.nombre, x.grupo, dec(x.nota), dec((x.desglose || {}).med), dec((x.desglose || {}).pap), dec((x.desglose || {}).vid), dec((x.desglose || {}).quiz), dec((x.desglose || {}).doc), x.puntaje, x.emergencias, x.quizCorrectas, x.quizRespondidas, x.videos, x.minutos, ...STATIONS.map(s => (x.estaciones && x.estaciones[s.id] && x.estaciones[s.id].pap) || 0), new Date(x.ts).toLocaleString('es-EC')].map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')));
+ const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'resultados_rescate_pap.csv'; a.click();
+}
+setInterval(() => { if (tok && !$('tpanel').classList.contains('hidden') && tpTab !== 'videos') tpLoad(); }, 30000);
+
+applyQuality('med');
+loop();
+window.__game = { me, STATIONS, player, get world() { return world; }, interact, toggleGrab, grabs };
+</script>
+</body>
+</html>
